@@ -78,7 +78,7 @@ try{
   ]);
   if(bookingMode==="phone") {
     document.querySelector(".account-link").hidden=true;
-    for(const link of document.querySelectorAll(".bar .button, [data-dock-book]")) link.href="/#contact";
+
   }
   const logo = config.media.logo?.[0];
   if (logo) document.querySelector(".brand img").src = logo.url;

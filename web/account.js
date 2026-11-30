@@ -7,16 +7,24 @@ const submit=form.querySelector("[type=submit]");
 const code=document.querySelector("#send-code");
 const params=new URLSearchParams(location.search);
 const admin=params.has("gestion");
+const legacy=admin || params.has("telephone");
 const next=admin ? "/admin" : params.has("prestation") ? "/?prestation="+encodeURIComponent(params.get("prestation")) : "";
 const labels={login:"Se connecter",register:"Créer mon compte",reset:"Définir un nouveau mot de passe"};
 let mode="login";
 function setMode(value) {
   mode=value;
-  status.textContent=next && !admin ? "Connectez-vous pour envoyer votre demande de rendez-vous." : "";
-  document.querySelector("#full-name").hidden=mode!=="register";
-  document.querySelector("#verification").hidden=mode==="login";
-  form.elements.name.required=mode==="register";
-  form.elements.code.required=mode!=="login";
+  status.textContent=legacy ? "" : "La réservation est aussi possible sans compte.";
+  const register=mode==="register";
+  const needsPhone=legacy || register;
+  document.querySelector("#full-name").hidden=!register;
+  document.querySelector("#email-label").hidden=legacy;
+  document.querySelector("#phone-label").hidden=!needsPhone;
+  document.querySelector("#verification").hidden=!legacy || mode==="login";
+  form.elements.name.required=register;
+  form.elements.email.required=!legacy;
+  form.elements.phone.required=needsPhone;
+  form.elements.code.required=legacy && mode!=="login";
+  auth.querySelector('[data-mode="reset"]').hidden=!legacy;
   form.elements.code.value="";
   form.elements.password.autocomplete=mode==="login"?"current-password":"new-password";
   submit.textContent=labels[mode];
@@ -54,7 +62,7 @@ async function show(user) {
 form.onsubmit=async event=>{
   event.preventDefault();
   submit.disabled=true;
-  try {const {user}=await api("auth/"+mode,Object.fromEntries(new FormData(form))); form.reset(); await show(user);}
+  try {const {user}=await api((legacy ? "auth/" : "auth/email/")+mode,Object.fromEntries(new FormData(form))); form.reset(); await show(user);}
   catch(error){status.textContent=error.message;}
   finally{submit.disabled=false;}
 };

@@ -38,21 +38,21 @@ async function limit(env,key,seconds,max) {
   const row = await db(env,"INSERT INTO limits VALUES (?,?,1) ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN window=excluded.window THEN hits+1 ELSE 1 END, window=excluded.window RETURNING hits",scopedKey,window).first();
   if (row.hits > max) fail("Trop de tentatives. Réessayez plus tard.",429);
 }
-function isAdmin(env,phone) {
-  return (env.ADMIN_PHONES ?? "").split(",").map(value=>value.trim()).includes(phone);
+function isAdmin(env,phone,verified) {
+  return Boolean(verified) && (env.ADMIN_PHONES ?? "").split(",").map(value=>value.trim()).includes(phone);
 }
 async function session(request,env) {
   const token = request.headers.get("Cookie")?.match(/(?:^|;\s*)__Host-salon=([a-f0-9]{64})(?:;|$)/)?.[1];
   if (!token) return null;
   const hashed = await digest(token);
-  const account = await db(env,"SELECT a.phone,a.name FROM sessions s JOIN accounts a ON a.phone=s.phone WHERE s.token=? AND s.expires>?",hashed,Date.now()).first();
-  return account && {...account, admin:isAdmin(env,account.phone), token:hashed};
+  const account = await db(env,"SELECT a.phone,a.name,a.phone_verified FROM sessions s JOIN accounts a ON a.phone=s.phone WHERE s.token=? AND s.expires>?",hashed,Date.now()).first();
+  return account && {...account, admin:isAdmin(env,account.phone,account.phone_verified), token:hashed};
 }
 async function createSession(env,account) {
   const token = random(32);
   const expires = Date.now()+7*86400000;
   await env.DB.batch([db(env,"DELETE FROM sessions WHERE expires<=?",Date.now()),db(env,"INSERT INTO sessions VALUES (?,?,?)",await digest(token),account.phone,expires)]);
-  return json({user:{phone:account.phone,name:account.name,admin:isAdmin(env,account.phone)}},200,{"Set-Cookie":"__Host-salon="+token+"; Max-Age=604800; "+cookies});
+  return json({user:{phone:account.phone,name:account.name,admin:isAdmin(env,account.phone,account.phone_verified)}},200,{"Set-Cookie":"__Host-salon="+token+"; Max-Age=604800; "+cookies});
 }
 async function verify(env,action,data) {
   if (!env.TWILIO_ACCOUNT_SID || !env.TWILIO_AUTH_TOKEN || !env.TWILIO_VERIFY_SERVICE_SID) fail("La vérification SMS sera disponible après activation par le salon.",503);
@@ -79,7 +79,7 @@ async function authenticate(path,request,env,body) {
   if (password !== body.password) fail("Le mot de passe ne doit pas commencer ou finir par une espace.");
   await limit(env,"auth:ip:"+ip,900,30);
   await limit(env,"auth:phone:"+phone,900,8);
-  const account = await db(env,"SELECT * FROM accounts WHERE phone=?",phone).first();
+  const account = await db(env,"SELECT * FROM accounts WHERE phone=? AND phone_verified=1",phone).first();
   if (path === "/api/auth/login") {
     const computed = await passwordHash(password,account?.salt ?? "unlisted-account-salt");
     if (!account || !equals(computed,account.password)) fail("Numéro ou mot de passe incorrect.",401);
@@ -95,12 +95,53 @@ async function authenticate(path,request,env,body) {
   const salt = random(24);
   const hash = await passwordHash(password,salt);
   if (register) {
-    const inserted = await db(env,"INSERT OR IGNORE INTO accounts VALUES (?,?,?,?)",phone,name,salt,hash).run();
+    const inserted = await db(env,"INSERT OR IGNORE INTO accounts (phone,name,salt,password) VALUES (?,?,?,?)",phone,name,salt,hash).run();
     if (!inserted.meta.changes) fail("Un compte existe déjà.",409);
   } else {
-    await env.DB.batch([db(env,"UPDATE accounts SET salt=?,password=? WHERE phone=?",salt,hash,phone),db(env,"DELETE FROM sessions WHERE phone=?",phone)]);
+    await env.DB.batch([db(env,"UPDATE accounts SET salt=?,password=?,phone_verified=1 WHERE phone=?",salt,hash,phone),db(env,"DELETE FROM sessions WHERE phone=?",phone)]);
   }
-  return createSession(env,{phone,name});
+  return createSession(env,{phone,name,phone_verified:1});
+}
+async function emailAuthentication(path,request,env,body) {
+  const email=asText(body.email,254,3).toLowerCase();
+  if (!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)) fail("Indiquez une adresse e-mail valide.");
+  const password=asText(body.password,128,10);
+  if (password!==body.password) fail("Vérifiez votre mot de passe.");
+  await limit(env,"email:ip:"+(request.headers.get("CF-Connecting-IP") ?? "unknown"),900,30);
+  await limit(env,"email:account:"+email,900,8);
+  if (path.endsWith("/login")) {
+    const account=await db(env,"SELECT * FROM accounts WHERE email=?",email).first();
+    const hash=await passwordHash(password,account?.salt ?? "unlisted-account-salt");
+    if (!account || !equals(hash,account.password)) fail("Adresse e-mail ou mot de passe incorrect.",401);
+    return createSession(env,account);
+  }
+  const phone=phoneNumber(body.phone);
+  const name=asText(body.name,100,2);
+  if ((env.ADMIN_PHONES ?? "").split(",").map(value=>value.trim()).includes(phone)) fail("Utilisez la connexion par téléphone pour ce numéro.");
+  const salt=random(24);
+  const hash=await passwordHash(password,salt);
+  const inserted=await db(env,"INSERT OR IGNORE INTO accounts (phone,name,salt,password,email,phone_verified) VALUES (?,?,?,?,?,0)",phone,name,salt,hash,email).run();
+  if (!inserted.meta.changes) fail("Ce numéro ou cette adresse e-mail est déjà associé à un compte.",409);
+  return createSession(env,{phone,name,phone_verified:0});
+}
+async function notifySalon(env,booking) {
+  const {WHATSAPP_TOKEN:token,WHATSAPP_PHONE_ID:sender,WHATSAPP_TEMPLATE:template,WHATSAPP_GRAPH_VERSION:version}=env;
+  if (!token || !sender || !template || !version || !/^v\d+\.\d+$/.test(version)) return;
+  const recipients=(env.WHATSAPP_RECIPIENTS || "+212665258789,+212665224020").split(",").map(value=>value.trim().replace(/^\+/,""));
+  const plain=value=>value.replace(/\s+/g," ").trim();
+  const details=[booking.name,booking.phone,booking.service,booking.day,booking.time,booking.options.join(", ") || "Aucune"];
+  const parameters=details.map(value=>({type:"text",text:plain(value)}));
+  await Promise.allSettled([...new Set(recipients)].filter(phone=>/^\d{8,15}$/.test(phone)).map(async to=>{
+    try {
+      const response=await fetch("https://graph.facebook.com/"+version+"/"+encodeURIComponent(sender)+"/messages",{
+        method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+        signal:AbortSignal.timeout(4500),
+        body:JSON.stringify({messaging_product:"whatsapp",to,type:"template",template:{name:template,language:{code:env.WHATSAPP_TEMPLATE_LANGUAGE || "fr"},components:[{type:"body",parameters}]}})
+      });
+      if(!response.ok) console.error("WhatsApp notification failed",booking.id,response.status);
+      await response.body?.cancel();
+    }catch(error){console.error("WhatsApp notification failed",booking.id,error.name);}
+  }));
 }
 const emptySettings = {catalogue:null, media:{}, campaign:{theme:"classic",title:"",percent:0,category:""}};
 async function settings(env) {
@@ -162,27 +203,44 @@ async function api(request,env,path) {
   }
   if (!post && path==="/api/site") return json(await settings(env));
   if (post && ["/api/auth/code","/api/auth/login","/api/auth/register","/api/auth/reset"].includes(path)) return authenticate(path,request,env,await readBody());
+  if (post && ["/api/auth/email/login","/api/auth/email/register"].includes(path)) return emailAuthentication(path,request,env,await readBody());
+  if (!post && path==="/api/availability") {
+    const day=new URL(request.url).searchParams.get("day") ?? "";
+    if (!/^\d{4}-\d\d-\d\d$/.test(day)) fail("Date invalide.");
+    const {results}=await db(env,"SELECT DISTINCT time FROM bookings WHERE day=? AND status IN ('pending','confirmed')",day).all();
+    return json({busy:results.map(row=>row.time)});
+  }
   const user = await session(request,env);
   if (!post && path==="/api/me") return json({user:user ? {name:user.name,phone:user.phone,admin:user.admin} : null});
-  if (!user) fail("Connectez-vous pour continuer.",401);
+
   if (post && path==="/api/auth/logout") {
+    if (!user) fail("Connectez-vous pour continuer.",401);
     await db(env,"DELETE FROM sessions WHERE token=?",user.token).run();
     return json({ok:true},200,{"Set-Cookie":"__Host-salon=; Max-Age=0; "+cookies});
   }
   if (path==="/api/bookings") {
-    if (!post) return json((await db(env,"SELECT id,day,time,service,options,status FROM bookings WHERE phone=? ORDER BY created DESC LIMIT 100",user.phone).all()).results);
-    const body = await readBody();
-    const service = asText(body.service,140,1);
-    const {config} = await settings(env);
-    const catalogue = config.catalogue ?? JSON.parse(new TextDecoder().decode(bytes(assets["/catalogue.json"])));
-    const options = service==="Pack mariée" && Array.isArray(body.options) ? bridalOptions.filter(option=>body.options.includes(option)) : [];
+    if (!post) {
+      if (!user) fail("Connectez-vous pour continuer.",401);
+      return json((await db(env,"SELECT id,day,time,service,options,status FROM bookings WHERE account_phone=? ORDER BY created DESC LIMIT 100",user.phone).all()).results);
+    }
+    const body=await readBody();
+    const name=user?.name ?? asText(body.name,100,2);
+    const phone=user?.phone ?? phoneNumber(body.phone);
+    const service=asText(body.service,140,1);
+    const {config}=await settings(env);
+    const catalogue=config.catalogue ?? JSON.parse(new TextDecoder().decode(bytes(assets["/catalogue.json"])));
+    const options=service==="Pack mariée" && Array.isArray(body.options) ? bridalOptions.filter(option=>body.options.includes(option)) : [];
     if (service!=="Pack mariée" && !catalogue.some(([, ,items])=>items.some(([name])=>name===service))) fail("Cette prestation est indisponible.");
     if (!validSlot(body.day,body.time)) fail("Choisissez un créneau futur pendant les horaires du salon.");
-    const id = crypto.randomUUID();
-    const inserted = await db(env,"INSERT OR IGNORE INTO bookings (id,phone,day,time,service,options,created) VALUES (?,?,?,?,?,?,?)",id,user.phone,body.day,body.time,service,JSON.stringify(options),Date.now()).run();
-    if (!inserted.meta.changes) fail("Vous avez déjà une demande pour ce créneau.",409);
+    await limit(env,"booking:ip:"+(request.headers.get("CF-Connecting-IP") ?? "unknown"),3600,12);
+    await limit(env,"booking:phone:"+phone,3600,5);
+    const id=crypto.randomUUID();
+    const inserted=await db(env,"INSERT INTO bookings (id,phone,name,account_phone,day,time,service,options,created) SELECT ?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE day=? AND time=? AND status IN ('pending','confirmed'))",id,phone,name,user?.phone ?? null,body.day,body.time,service,JSON.stringify(options),Date.now(),body.day,body.time).run();
+    if (!inserted.meta.changes) fail("Ce créneau vient d’être demandé. Choisissez une autre heure.",409);
+    await notifySalon(env,{id,phone,name,service,day:body.day,time:body.time,options});
     return json({id},201);
   }
+  if (!user) fail("Connectez-vous pour continuer.",401);
   if (!user.admin) fail("Accès réservé à l’administration.",403);
   if (post && path==="/api/admin/settings") {
     const body = await readBody();
@@ -207,7 +265,7 @@ async function api(request,env,path) {
     return json({url:"/media/"+key, kind:file.type.startsWith("video/")?"video":"image"},201);
   }
   if (path==="/api/admin/bookings") {
-    if (!post) return json((await db(env,"SELECT b.*,a.name FROM bookings b JOIN accounts a ON a.phone=b.phone ORDER BY b.created DESC LIMIT 150").all()).results);
+    if (!post) return json((await db(env,"SELECT * FROM bookings ORDER BY created DESC LIMIT 150").all()).results);
     const {id,status} = await readBody();
     if (!["confirmed","declined"].includes(status)) fail("Statut invalide.");
     const row = await db(env,"SELECT day,time,status FROM bookings WHERE id=?",asText(id,36,36)).first();

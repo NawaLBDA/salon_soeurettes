@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon compte | Les Soeurettes</title><link rel="stylesheet" href="/style.css"><script type="module" src="/account.js"></script></head>
 <body><header class="bar"><div class="wrap nav"><a class="brand" href="/"><img src="/assets/logo.png" alt="Les Soeurettes · Coiffure pour dames"></a><a href="/">Retour au salon</a></div></header>
 <main class="wrap section account"><p class="eyebrow">LES SOEURETTES</p><h1>Mon compte</h1><p id="account-status" role="status">Chargement…</p>
@@ -6,7 +6,8 @@
   <div class="actions" aria-label="Accès au compte"><button type="button" data-mode="login" class="button">Connexion</button><button type="button" data-mode="register" class="button secondary">Créer un compte</button><button type="button" data-mode="reset" class="button secondary">Mot de passe oublié</button></div>
   <form id="credentials">
     <label id="full-name" hidden>Nom complet<input name="name" autocomplete="name" maxlength="100"></label>
-    <label>Numéro de téléphone<input name="phone" type="tel" autocomplete="tel" placeholder="06 12 34 56 78" required></label>
+    <label id="email-label">Adresse e-mail<input name="email" type="email" autocomplete="username" maxlength="254"></label>
+    <label id="phone-label">Numéro de téléphone<input name="phone" type="tel" autocomplete="tel" placeholder="06 12 34 56 78"></label>
     <div id="verification" hidden><button id="send-code" type="button" class="button secondary">Recevoir le code par SMS</button><label>Code reçu par SMS<input name="code" inputmode="numeric" autocomplete="one-time-code" minlength="4" maxlength="8"></label></div>
     <label>Mot de passe <small>10 caractères minimum</small><input name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
     <button class="button" type="submit">Se connecter</button>

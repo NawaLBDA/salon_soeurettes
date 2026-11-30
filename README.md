@@ -1,6 +1,6 @@
-﻿# Salon Les Soeurettes sur Render
+# Salon Les Soeurettes sur Render
 
-Le service web Render démarre par défaut en mode réservation par téléphone. Les boutons Réserver dirigent les clientes vers les deux numéros du salon. Le catalogue et les images sont livrés dans le dépôt.
+Le service web Render démarre par défaut en mode réservation par téléphone. Les boutons Réserver ouvrent le formulaire, puis proposent aux clientes d’envoyer leur demande sur WhatsApp. Le catalogue et les images sont livrés dans le dépôt.
 
 ## Hébergement gratuit
 
@@ -22,3 +22,22 @@ Pour activer ultérieurement les comptes, les réservations en ligne et l’admi
 Le mode en ligne utilise SQLite et stocke les médias sur le disque. Passer à PostgreSQL demandera une adaptation du serveur et une migration des éventuelles données existantes.
 
 [Documentation Render sur les disques](https://render.com/docs/disks) · [Twilio Verify](https://www.twilio.com/docs/verify/api/verification)
+
+## Réservation et notifications WhatsApp
+
+En mode gratuit, le nouveau formulaire prépare un message WhatsApp que la cliente envoie à une des sœurs. Le salon confirme le créneau.
+
+En mode online, le disque persistant conserve les demandes et bloque les créneaux demandés. Les comptes clientes facultatifs utilisent e-mail et mot de passe. Twilio reste réservé à la connexion des anciens comptes et à la vérification du téléphone administrateur.
+
+Pour les notifications automatiques en mode online, configurez un expéditeur WhatsApp Business Cloud API et un modèle approuvé avec six variables dans cet ordre : nom, téléphone, prestation, date, heure, options. Les destinataires doivent accepter ces notifications.
+
+| Variable Render | Valeur |
+| --- | --- |
+| WHATSAPP_TOKEN | Jeton professionnel Meta |
+| WHATSAPP_PHONE_ID | Identifiant du numéro expéditeur |
+| WHATSAPP_GRAPH_VERSION | Version Graph activée, au format vXX.0 |
+| WHATSAPP_TEMPLATE | Nom du modèle approuvé |
+| WHATSAPP_TEMPLATE_LANGUAGE | Langue du modèle, fr par défaut |
+| WHATSAPP_RECIPIENTS | Numéros séparés par des virgules. Les deux numéros du salon sont utilisés par défaut. |
+
+Une erreur de livraison apparaît dans les journaux Render. La demande reste consultable dans la gestion des réservations.

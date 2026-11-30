@@ -80,26 +80,62 @@ for (let hour=10;hour<=20;hour++) {
   for(const minute of ["00","30"]) time.add(new Option(hour+" h "+minute,hour+":"+minute));
 }
 
+const phoneMode=bookingMode==="phone";
+const me=phoneMode ? Promise.resolve({user:null}) : api("me").catch(()=>({user:null}));
+const nameInput=document.querySelector("#booking-name");
+const phoneInput=document.querySelector("#booking-phone");
+const send=form.querySelector("[type=submit]");
+const busyByDay=new Map();
+let checking=0;
+let submitting=false;
+const nextOpenDay=()=>{
+  let day=todayInSale();
+  const midday=new Date(day+"T12:00:00Z");
+  if(midday.getUTCDay()===1){midday.setUTCDate(midday.getUTCDate()+1);day=midday.toISOString().slice(0,10);}
+  return day;
+};
 function updateForm() {
   options.hidden = service.value !== "Pack mariée";
-  result.hidden = true;
   date.min = todayInSale();
   const monday = date.value && new Date(date.value+"T12:00:00Z").getUTCDay()===1;
   date.setCustomValidity(monday ? "Le salon est fermé le lundi. Choisissez un autre jour." : "");
   const now = new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Casablanca",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());
-  for(const option of time.options) option.disabled=Boolean(option.value && date.value===date.min && option.value<=now);
+  const busy=busyByDay.get(date.value) ?? [];
+  for(const option of time.options) {
+    const booked=busy.includes(option.value);
+    option.disabled=Boolean(option.value && (monday || booked || (date.value===date.min && option.value<=now)));
+    if(option.value) option.textContent=option.value.replace(":"," h ")+(booked?" · indisponible":"");
+  }
   if(time.selectedOptions[0]?.disabled) time.value="";
 }
-const me = bookingMode==="phone" ? null : api("me").catch(()=>({user:null}));
-function signIn(name) { location.href="/compte?prestation="+encodeURIComponent(name ?? ""); }
+async function refreshAvailability(){
+  const day=date.value;
+  const current=++checking;
+  updateForm();
+  if(phoneMode || !day || !date.validity.valid) {time.disabled=false;return;}
+  time.disabled=true;
+  try{
+    const {busy}=await api("availability?day="+encodeURIComponent(day));
+    busyByDay.set(day,busy);
+  }catch{
+    if(current===checking){result.textContent="Disponibilités momentanément indisponibles. Réessayez.";result.hidden=false;}
+  }finally{
+    if(current===checking){time.disabled=false;updateForm();}
+  }
+}
 async function book(name) {
-  if (bookingMode==="phone") { location.hash="contact"; return; }
   const {user}=await me;
-  if (!user) { signIn(name); return; }
+  if(dialog.open) return;
   form.reset();
+  result.hidden=true;
+  send.disabled=false;
+  send.textContent=phoneMode?"Préparer le message WhatsApp":"Envoyer ma demande";
   service.value=name ?? "";
   if (service.selectedIndex<0) service.value="";
-  updateForm();
+  document.querySelector("#booking-details").hidden=Boolean(user);
+  nameInput.required=phoneInput.required=!user;
+  date.value=nextOpenDay();
+  refreshAvailability();
   dialog.showModal();
 }
 document.addEventListener("click",event=>{
@@ -109,18 +145,41 @@ document.addEventListener("click",event=>{
 const requested = new URLSearchParams(location.search);
 if (requested.has("prestation")) book(requested.get("prestation"));
 dialog.querySelector(".close").onclick=()=>dialog.close();
-form.onchange=updateForm;
+form.onchange=event=>{
+  if(!submitting) send.disabled=false;
+  result.hidden=true;
+  if(event.target===date) refreshAvailability();
+  else updateForm();
+};
+function whatsappLinks(details) {
+  const message=["Bonjour, je souhaite prendre rendez-vous.",details.service,slot(details.day,details.time),details.name,details.phone,...details.options].join("\n");
+  result.textContent="Envoyez le message à l’une des deux sœurs sur WhatsApp. Le salon vous recontactera pour confirmer le jour et l’heure.";
+  const links=element("div",undefined,{class:"actions"});
+  for(const [number,label] of [["212665258789","06 65 25 87 89"],["212665224020","06 65 22 40 20"]]){
+    links.append(element("a",label,{class:"button secondary",href:"https://wa.me/"+number+"?text="+encodeURIComponent(message),target:"_blank",rel:"noopener"}));
+  }
+  result.append(links);
+}
 form.onsubmit=async event=>{
   event.preventDefault();
   updateForm();
-  if(!form.reportValidity()) return;
-  const button=form.querySelector("[type=submit]");
-  button.disabled=true;
+  if(submitting || time.disabled || !form.reportValidity() || !time.value) return;
+  const selection=options.hidden?[]:[...options.querySelectorAll("input:checked")].map(input=>input.value);
+  const details={service:service.value,day:date.value,time:time.value,options:selection,name:nameInput.value.trim(),phone:phoneInput.value.trim()};
+  if(!document.querySelector("#booking-details").hidden && (details.name.length<2 || !/^(?:0|\+212)[67]\d{8}$/.test(details.phone.replace(/[ .()-]/g,"")))){
+    result.textContent="Indiquez votre nom complet et un numéro mobile marocain valide.";
+    result.hidden=false;
+    return;
+  }
+  if(phoneMode){whatsappLinks(details);result.hidden=false;return;}
+  submitting=true;
+  send.disabled=true;
   try {
-    const selection=options.hidden?[]:[...options.querySelectorAll("input:checked")].map(input=>input.value);
-    await api("bookings",{service:service.value,day:date.value,time:time.value,options:selection});
-    result.textContent="Demande envoyée pour "+slot(date.value,time.value)+". ";
-    result.append(element("a","Voir mes rendez-vous",{href:"/compte"}));
-  } catch(error) { result.textContent=error.message; }
-  finally { button.disabled=false; result.hidden=false; }
+    await api("bookings",details);
+    result.textContent="Votre demande est enregistrée. Le salon vous contactera pour confirmer le jour et l’heure.";
+  } catch(error) {
+    send.disabled=false;
+    await refreshAvailability();
+    result.textContent=error.message;
+  } finally { submitting=false; result.hidden=false; }
 };
