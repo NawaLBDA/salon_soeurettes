@@ -141,3 +141,46 @@ fieldset label{display:block}
 .card details{scroll-margin-top:12px}
 @media(max-width:760px){.hero-layout{grid-template-columns:1fr}.hero .wrap{padding-block:46px}.hero h1{font-size:clamp(2.8rem,9vw,4.7rem)}}
 .contact-phones{margin-bottom:18px}
+
+.mobile-dock{display:none}
+@media(max-width:600px){
+  .mobile-actions{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .mobile-dock{position:fixed;inset:auto 0 0;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 22px #3c203110}
+  .mobile-actions .bar .nav{min-height:0;padding-block:7px 4px}
+  .mobile-actions .bar nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;border-top:1px solid var(--line);padding-top:3px;text-align:center}
+  .mobile-actions .bar nav a{display:grid;place-items:center;min-height:44px;font-size:clamp(.73rem,3.25vw,.89rem)}
+  .mobile-actions .button,.gallery-controls button,.close{min-height:44px}
+  .close{min-width:44px}
+  .hero{min-height:0}
+  .hero .wrap{padding-block:30px}
+  .hero-layout,.split{gap:24px}
+  .hero h1{font-size:clamp(2.8rem,10vw,4.25rem)}
+  .hero p:not(.eyebrow){margin:16px 0 18px;font-size:1.05rem}
+  .hero-copy .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hero-copy .button{padding:8px;font-size:.86rem}
+  .section{padding-block:42px}
+  .section-head,.portfolio-intro{margin-bottom:24px}
+  .grid{gap:16px}
+  .card-copy{padding:16px}
+  .card-copy h3{font-size:1.45rem}
+  .card-copy .hair-title{font-size:clamp(.92rem,6.35cqi,1.45rem)}
+  .card summary{min-height:44px;padding-block:9px}
+  .card details button{min-height:44px}
+  .bridal-copy{grid-row:1}
+  .bridal-image{aspect-ratio:4/3;min-height:0}
+  .contact-phones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .contact-phones .button{padding-inline:5px;font-size:.89rem;white-space:nowrap}
+  .portfolio-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:8px}
+  .portfolio-filters label:first-child{grid-column:1/-1}
+  .portfolio-filters select{min-height:44px}
+  .portfolio-intro h1{font-size:clamp(2.6rem,10vw,3.7rem)}
+  .portfolio-media{aspect-ratio:4/5}
+  .portfolio-caption{padding:10px;font-size:.86rem;line-height:1.4}
+  .portfolio-caption>span{font-size:.78rem}
+  #preview{width:calc(100% - 16px);padding:15px}
+  #preview h2{padding-right:42px}
+  #preview img,#preview video{max-height:58dvh}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #preview img,#preview video{max-height:48dvh}
+}

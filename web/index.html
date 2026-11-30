@@ -1,15 +1,15 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Salon de coiffure et de beauté pour femmes à Salé. Découvrez nos tarifs, nos soins et notre pack mariée.">
 <title>Les Soeurettes | Salon de beauté à Salé</title>
 <link rel="icon" href="assets/logo.png" type="image/png">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
-<body>
+<body class="mobile-actions">
 <header class="bar"><div id="campaign" class="campaign" hidden></div><div class="wrap nav">
 <a class="brand" href="/"><img data-logo src="assets/logo.png" alt="Les Soeurettes · Coiffure pour dames"></a>
 <nav aria-label="Navigation principale"><a href="#prestations">Prestations</a><a href="#mariee">Mariée</a><a href="/realisations">Réalisations</a><a href="#contact">Contact</a></nav>
@@ -22,6 +22,7 @@
 <section id="salon" class="wrap section split about"><div><p class="eyebrow">QUI SOMMES-NOUS ?</p><h2>Les sœurs derrière le salon</h2><p>Bienvenue chez Les Soeurettes, notre salon de coiffure et de beauté pour femmes à Salé. Nous vous accueillons pour vos soins du quotidien comme pour vos préparatifs de fête.</p></div><img src="assets/sisters-event-floral.jpg" alt="Les deux sœurs du salon Les Soeurettes" width="960" height="1280" loading="lazy"></section>
 <section id="contact" class="contact"><div class="wrap section split"><div><p class="eyebrow">NOUS TROUVER</p><h2>Rendez-vous à Salé</h2><address>Salon Les Soeurettes<br>3635+J87, Salé</address><p><strong>Mardi au dimanche</strong> · 10 h – 21 h<br><strong>Lundi</strong> · Fermé</p><p><strong>Réservation et contact par téléphone</strong></p><div class="actions contact-phones"><a class="button secondary" href="tel:+212665258789">06 65 25 87 89</a><a class="button secondary" href="tel:+212665224020">06 65 22 40 20</a></div><a class="button" href="https://www.google.com/maps/dir/?api=1&amp;destination=Salon%20Les%20Soeurettes%2C%20Sal%C3%A9&amp;destination_place_id=ChIJqz9LG4prpw0RjnEJCFcmChY" target="_blank" rel="noopener">Obtenir l’itinéraire</a></div><iframe title="Carte Google Maps du salon Les Soeurettes à Salé" loading="lazy" src="https://maps.google.com/maps?q=Salon%20Les%20Soeurettes%2C%203635%2BJ87%2C%20Sal%C3%A9&amp;z=16&amp;output=embed" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>
 </main>
+<div class="mobile-dock" role="group" aria-label="Accès rapide"><a class="button secondary" href="/realisations">Réalisations</a><button class="button" data-book>Réserver</button></div>
 
 <dialog id="booking" aria-labelledby="booking-title"><form id="appointment"><button type="button" class="close" aria-label="Fermer">×</button><p class="eyebrow">LES SOEURETTES</p><h2 id="booking-title">Prendre rendez-vous</h2><p>Choisissez votre créneau souhaité. Suivez la confirmation dans votre compte.</p><label>Prestation<select required id="service"></select></label><fieldset id="options" hidden><legend>Options du pack mariée</legend><label><input type="checkbox" value="Coiffure de mariée avec styliste"> Coiffure avec styliste</label><label><input type="checkbox" value="Maquillage de mariée"> Maquillage de mariée</label><label><input type="checkbox" value="Épilation des sourcils"> Épilation des sourcils</label><label><input type="checkbox" value="Extensions des sourcils"> Extensions des sourcils</label></fieldset><div class="fields"><label>Date souhaitée<input id="date" type="date" required></label><label>Heure souhaitée<select id="time" required></select></label></div><button class="button" type="submit">Envoyer ma demande</button><div id="result" role="status" hidden></div></form></dialog>
 </body>

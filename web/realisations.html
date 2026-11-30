@@ -1,15 +1,15 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Découvrez les réalisations du Salon Les Soeurettes à Salé, en photos et en vidéos.">
 <title>Nos réalisations | Les Soeurettes</title>
 <link rel="icon" href="/assets/logo.png" type="image/png">
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/realisations.js"></script>
 </head>
-<body class="portfolio">
+<body class="portfolio mobile-actions">
 <header class="bar"><div class="wrap nav">
 <a class="brand" href="/"><img src="/assets/logo.png" alt="Les Soeurettes · Coiffure pour dames"></a>
 <nav aria-label="Navigation principale"><a href="/#prestations">Prestations</a><a href="/#mariee">Mariée</a><a href="/realisations" aria-current="page">Réalisations</a><a href="/#contact">Contact</a></nav>
@@ -26,6 +26,7 @@
 <div id="portfolio-grid" class="portfolio-grid"></div>
 <button class="button secondary portfolio-more" type="button" id="show-more" hidden>Afficher plus</button>
 </main>
+<div class="mobile-dock" role="group" aria-label="Accès rapide"><a class="button secondary" href="/#prestations">Prestations</a><a class="button" href="/?prestation=" data-dock-book>Réserver</a></div>
 <dialog id="preview" aria-labelledby="preview-title">
 <button type="button" class="close" aria-label="Fermer">×</button>
 <h2 id="preview-title"></h2>
