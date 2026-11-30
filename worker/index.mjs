@@ -1,4 +1,4 @@
-﻿const mediaTypes = {"image/jpeg":".jpg","image/png":".png","image/webp":".webp","video/mp4":".mp4","video/webm":".webm"};
+const mediaTypes = {"image/jpeg":".jpg","image/png":".png","image/webp":".webp","video/mp4":".mp4","video/webm":".webm"};
 const contentTypes = {html:"text/html; charset=utf-8", css:"text/css; charset=utf-8", js:"text/javascript; charset=utf-8",svg:"image/svg+xml",jpg:"image/jpeg",png:"image/png"};
 const encoder = new TextEncoder();
 const cookies = "Path=/; Secure; HttpOnly; SameSite=Lax";
@@ -148,7 +148,11 @@ function validSlot(day,time) {
   return day>today || (day===today && time>clock);
 }
 async function api(request,env,path) {
-  if (!env.DB) fail("Le service de réservation est momentanément indisponible.",503);
+  if (!env.DB) {
+    if (request.method === "GET" && path === "/api/site") return json({config:emptySettings,revision:0,bookingMode:"phone"});
+    if (request.method === "GET" && path === "/api/me") return json({user:null,bookingMode:"phone"});
+    fail("Les réservations se font par téléphone.",503);
+  }
   if (!["GET","POST"].includes(request.method)) fail("Méthode invalide.",405);
   const post = request.method === "POST";
   if (post && request.headers.get("Origin") !== new URL(request.url).origin) fail("Origine invalide.",403);

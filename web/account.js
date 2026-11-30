@@ -1,4 +1,4 @@
-﻿import {api,element,slot,statusNames} from "./shared.js";
+import {api,element,slot,statusNames} from "./shared.js";
 const status=document.querySelector("#account-status");
 const auth=document.querySelector("#authentication");
 const profile=document.querySelector("#profile");
@@ -61,4 +61,8 @@ form.onsubmit=async event=>{
 document.querySelector("#logout").onclick=async()=>{
   try{await api("auth/logout",{});location.replace("/compte");}catch(error){status.textContent=error.message;}
 };
-try {await show((await api("me")).user);} catch(error){status.textContent=error.message;}
+try {
+  const {user,bookingMode}=await api("me");
+  if(bookingMode==="phone") location.replace("/#contact");
+  else await show(user);
+} catch(error){status.textContent=error.message;}

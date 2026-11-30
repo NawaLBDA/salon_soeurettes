@@ -1,4 +1,4 @@
-﻿import {createServer} from "node:http";
+import {createServer} from "node:http";
 import {createReadStream, createWriteStream} from "node:fs";
 import {mkdir, readdir, readFile, rename, stat, unlink} from "node:fs/promises";
 import {join, resolve} from "node:path";
@@ -8,15 +8,17 @@ import {DatabaseSync} from "node:sqlite";
 import app from "./dist/server/index.js";
 
 const hosted = process.env.RENDER === "true";
-if (hosted && !process.env.DATA_DIR) throw new Error("Set DATA_DIR to the Render persistent disk mount.");
+const phoneOnly = process.env.BOOKING_MODE === "phone" || (hosted && process.env.BOOKING_MODE !== "online");
+if (hosted && !phoneOnly && !process.env.DATA_DIR) throw new Error("Set DATA_DIR to the Render persistent disk mount.");
 const data = resolve(process.env.DATA_DIR || "storage");
 const uploads = join(data,"media");
-if (hosted) await stat(data);
-await mkdir(uploads,{recursive:true});
-const sql = new DatabaseSync(join(data,"salon.sqlite"));
-sql.exec("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; CREATE TABLE IF NOT EXISTS applied_migrations (file TEXT PRIMARY KEY);");
+if (hosted && !phoneOnly) await stat(data);
+if (!phoneOnly) await mkdir(uploads,{recursive:true});
+const sql = phoneOnly ? null : new DatabaseSync(join(data,"salon.sqlite"));
+sql?.exec("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; CREATE TABLE IF NOT EXISTS applied_migrations (file TEXT PRIMARY KEY);");
 const migrations = new URL("./drizzle/", import.meta.url);
-for (const file of (await readdir(migrations)).filter(name=>name.endsWith(".sql")).sort()) {
+const migrationFiles = phoneOnly ? [] : (await readdir(migrations)).filter(name=>name.endsWith(".sql")).sort();
+for (const file of migrationFiles) {
   if (sql.prepare("SELECT 1 FROM applied_migrations WHERE file=?").get(file)) continue;
   const migration = await readFile(new URL(file,migrations),"utf8");
   transaction(()=>{
@@ -39,7 +41,7 @@ function fileRange(value,size) {
 }
 const env = {
   ...process.env,
-  DB:{
+  DB:phoneOnly ? undefined : {
     prepare(query){
       return {bind(...args){
         const statement=sql.prepare(query);
@@ -52,7 +54,7 @@ const env = {
     },
     batch(statements){return transaction(()=>statements.map(statement=>statement.run()));}
   },
-  BUCKET:{
+  BUCKET:phoneOnly ? undefined : {
     async put(key,stream){
       const target=join(uploads,key);
       const temp=target+".tmp";
@@ -75,7 +77,7 @@ createServer(async (incoming,outgoing)=>{
     const target=new URL((hosted?"https://":"http://")+host);
     const url=new URL(incoming.url,target);
     if (url.origin!==target.origin) {outgoing.writeHead(400).end();return;}
-    if(url.pathname==="/health") {sql.prepare("SELECT 1").get();outgoing.writeHead(200).end("OK");return;}
+    if(url.pathname==="/health") {sql?.prepare("SELECT 1").get();outgoing.writeHead(200).end("OK");return;}
     const headers=new Headers(incoming.headers);
     const forwarded = headers.get("X-Forwarded-For")?.split(",").at(-1)?.trim();
     headers.set("CF-Connecting-IP", (hosted && forwarded) || incoming.socket.remoteAddress || "unknown");

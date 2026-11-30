@@ -1,4 +1,4 @@
-﻿import {api,catalogue,element} from "./shared.js";
+import {api,catalogue,element} from "./shared.js";
 
 const filters = document.querySelector("#filters");
 const category = document.querySelector("#category");
@@ -70,7 +70,11 @@ more.onclick = () => {
 };
 
 try{
-  const {config} = await api("site");
+  const {config,bookingMode} = await api("site");
+  if(bookingMode==="phone") {
+    document.querySelector(".account-link").hidden=true;
+    document.querySelector(".bar .button").href="/#contact";
+  }
   const logo = config.media.logo?.[0];
   if (logo) document.querySelector(".brand img").src = logo.url;
   const groups = (config.catalogue ?? catalogue).concat([["Pack mariée","bridal-experience",[]]]);

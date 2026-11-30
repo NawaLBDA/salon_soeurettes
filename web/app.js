@@ -1,7 +1,8 @@
-﻿import {catalogue,api,element,slot} from "./shared.js";
+import {catalogue,api,element,slot} from "./shared.js";
 
-const {config} = await api("site").catch(()=>({config:{media:{},campaign:{}}}));
+const {config,bookingMode} = await api("site").catch(()=>({config:{media:{},campaign:{}}}));
 const groups = config.catalogue ?? catalogue;
+if(bookingMode==="phone") document.querySelector(".account-link").hidden=true;
 const campaign = config.campaign;
 document.body.dataset.theme = campaign.theme ?? "classic";
 if (campaign.title || campaign.percent) {
@@ -89,9 +90,10 @@ function updateForm() {
   for(const option of time.options) option.disabled=Boolean(option.value && date.value===date.min && option.value<=now);
   if(time.selectedOptions[0]?.disabled) time.value="";
 }
-const me = api("me").catch(()=>({user:null}));
+const me = bookingMode==="phone" ? null : api("me").catch(()=>({user:null}));
 function signIn(name) { location.href="/compte?prestation="+encodeURIComponent(name ?? ""); }
 async function book(name) {
+  if (bookingMode==="phone") { location.hash="contact"; return; }
   const {user}=await me;
   if (!user) { signIn(name); return; }
   form.reset();

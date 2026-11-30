@@ -1,4 +1,4 @@
-﻿import {catalogue,api,element,slot,statusNames} from "./shared.js";
+import {catalogue,api,element,slot,statusNames} from "./shared.js";
 const feedback=document.querySelector("#admin-status");
 const management=document.querySelector("#management");
 const form=document.querySelector("#settings");
@@ -155,8 +155,10 @@ async function bookings() {
   if(!rows.length)target.append(element("p","Aucune demande pour le moment."));
 }
 try {
-  const {user}=await api("me");
-  if(!user){
+  const {user,bookingMode}=await api("me");
+  if(bookingMode==="phone"){
+    say("La gestion en ligne est disponible avec le mode de réservation en ligne.");
+  }else if(!user){
     say("Connectez-vous avec le compte autorisé du salon.");
     document.querySelector("#admin-login").hidden=false;
   }else if(!user.admin){
