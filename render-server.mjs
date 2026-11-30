@@ -39,6 +39,21 @@ function fileRange(value,size) {
   const end = match[1] && match[2] ? Math.min(size-1,Number(match[2])) : size-1;
   return start<=end ? {offset:start,length:end-start+1} : undefined;
 }
+const publicVideos = new URL("./web/videos/", import.meta.url);
+async function serveVideo(incoming,outgoing,name) {
+  if (!["GET","HEAD"].includes(incoming.method)) {outgoing.writeHead(405,{Allow:"GET, HEAD"}).end();return;}
+  const file = new URL(name,publicVideos);
+  const info = await stat(file).catch(error=>{if(error.code!=="ENOENT") throw error;return null;});
+  if (!info?.isFile()) {outgoing.writeHead(404).end();return;}
+  const {size}=info;
+  const range=fileRange(incoming.headers.range,size);
+  if (incoming.headers.range && !range) {outgoing.writeHead(416,{"Content-Range":"bytes */"+size}).end();return;}
+  const headers={"Content-Type":"video/mp4","X-Content-Type-Options":"nosniff","Accept-Ranges":"bytes","Content-Length":range?.length ?? size,"Cache-Control":"public, max-age=86400"};
+  if (range) headers["Content-Range"]="bytes "+range.offset+"-"+(range.offset+range.length-1)+"/"+size;
+  outgoing.writeHead(range ? 206 : 200,headers);
+  if (incoming.method==="HEAD") {outgoing.end();return;}
+  await pipeline(createReadStream(file,range ? {start:range.offset,end:range.offset+range.length-1} : {}),outgoing);
+}
 const env = {
   ...process.env,
   DB:phoneOnly ? undefined : {
@@ -78,6 +93,8 @@ createServer(async (incoming,outgoing)=>{
     const url=new URL(incoming.url,target);
     if (url.origin!==target.origin) {outgoing.writeHead(400).end();return;}
     if(url.pathname==="/health") {sql?.prepare("SELECT 1").get();outgoing.writeHead(200).end("OK");return;}
+    const video=/^\/videos\/([a-z0-9-]+\.mp4)$/.exec(url.pathname);
+    if (video) {await serveVideo(incoming,outgoing,video[1]);return;}
     const headers=new Headers(incoming.headers);
     const forwarded = headers.get("X-Forwarded-For")?.split(",").at(-1)?.trim();
     headers.set("CF-Connecting-IP", (hosted && forwarded) || incoming.socket.remoteAddress || "unknown");

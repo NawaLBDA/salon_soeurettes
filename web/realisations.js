@@ -18,7 +18,9 @@ let selected = 0;
 
 function makeMedia(item,large) {
   if(item.kind==="image") return element("img",undefined,{src:item.url,alt:"",loading:large?"eager":"lazy",decoding:"async"});
+  if(!large && item.poster) return element("img",undefined,{src:item.poster,alt:"",loading:"lazy",decoding:"async"});
   const attributes = {src:item.url+(large?"":"#t=0.1"),playsinline:"",preload:"metadata"};
+  if(item.poster) attributes.poster=item.poster;
   if(large) attributes.controls = "";
   else { attributes.muted = ""; attributes.tabindex = "-1"; }
   return element("video",undefined,attributes);
@@ -70,7 +72,10 @@ more.onclick = () => {
 };
 
 try{
-  const {config,bookingMode} = await api("site");
+  const [{config,bookingMode}, examples] = await Promise.all([
+    api("site"),
+    fetch("/gallery.json").then(response=>response.ok ? response.json() : {}).catch(()=>({}))
+  ]);
   if(bookingMode==="phone") {
     document.querySelector(".account-link").hidden=true;
     document.querySelector(".bar .button").href="/#contact";
@@ -80,7 +85,7 @@ try{
   const groups = (config.catalogue ?? catalogue).concat([["Pack mariée","bridal-experience",[]]]);
   const entries = [];
   const add = (key,categoryId,serviceLabel)=> {
-    for(const item of config.media[key] ?? []) entries.push({...item,key,categoryId,serviceLabel});
+    for(const item of [...(examples[key] ?? []), ...(config.media[key] ?? [])]) entries.push({...item,key,categoryId,serviceLabel});
   };
   for(const [title,id,services] of groups){
     add(id,id,title);

@@ -1,0 +1,17 @@
+{
+  "service:Brushing": [
+    {"kind":"video","label":"Brushing souple et ondulations","url":"/videos/ondulations.mp4","poster":"/assets/gallery-ondulations.jpg"},
+    {"kind":"video","label":"Mise en forme et volume","url":"/videos/coiffage.mp4","poster":"/assets/gallery-coiffage.jpg"}
+  ],
+  "service:Mèches / ombré / highlights": [
+    {"kind":"image","label":"Mèches caramel sur cheveux ondulés · photo retouchée","url":"/assets/gallery-meches.jpg"}
+  ],
+  "service:Soin capillaire": [
+    {"kind":"video","label":"Application d’un masque capillaire","url":"/videos/soin-capillaire.mp4","poster":"/assets/gallery-soin-capillaire.jpg"}
+  ],
+  "service:Protéine": [
+    {"kind":"image","label":"Avant le soin · photo retouchée","url":"/assets/gallery-proteine-avant.jpg"},
+    {"kind":"video","label":"Lissage au fer","url":"/videos/lissage.mp4","poster":"/assets/gallery-lissage.jpg"},
+    {"kind":"image","label":"Après le soin · photo retouchée","url":"/assets/gallery-proteine-apres.jpg"}
+  ]
+}
