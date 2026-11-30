@@ -72,14 +72,10 @@ more.onclick = () => {
 };
 
 try{
-  const [{config,bookingMode}, examples] = await Promise.all([
+  const [{config}, examples] = await Promise.all([
     api("site"),
     fetch("/gallery.json").then(response=>response.ok ? response.json() : {}).catch(()=>({}))
   ]);
-  if(bookingMode==="phone") {
-    document.querySelector(".account-link").hidden=true;
-
-  }
   const logo = config.media.logo?.[0];
   if (logo) document.querySelector(".brand img").src = logo.url;
   const groups = (config.catalogue ?? catalogue).concat([["Pack mariée","bridal-experience",[]]]);

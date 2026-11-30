@@ -1,4 +1,4 @@
-﻿export const catalogue = await fetch("/catalogue.json").then(response => response.json());
+export const catalogue = await fetch("/catalogue.json").then(response => response.json());
 export const statusNames = {pending:"En attente",confirmed:"Confirmé",declined:"Refusé"};
 export async function api(path, data) {
   const options = data === undefined ? {} : {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)};
@@ -17,3 +17,14 @@ export function element(tag,text,attributes={}) {
 export function slot(day,time) {
   return new Intl.DateTimeFormat("fr-MA",{dateStyle:"full",timeZone:"Africa/Casablanca"}).format(new Date(day+"T12:00:00Z"))+" à "+time;
 }
+
+const profileKey="les-soeurettes-contact";
+export function deviceProfile() {
+  try {return JSON.parse(localStorage.getItem(profileKey)) ?? null;}
+  catch {return null;}
+}
+export function saveDeviceProfile(profile) {
+  if (profile) localStorage.setItem(profileKey,JSON.stringify(profile));
+  else localStorage.removeItem(profileKey);
+}
+export const isLocalMobile = value => /^(?:0|\+212)[67]\d{8}$/.test(value.replace(/[ .()-]/g,""));

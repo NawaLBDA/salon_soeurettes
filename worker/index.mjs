@@ -129,7 +129,7 @@ async function notifySalon(env,booking) {
   if (!token || !sender || !template || !version || !/^v\d+\.\d+$/.test(version)) return;
   const recipients=(env.WHATSAPP_RECIPIENTS || "+212665258789,+212665224020").split(",").map(value=>value.trim().replace(/^\+/,""));
   const plain=value=>value.replace(/\s+/g," ").trim();
-  const details=[booking.name,booking.phone,booking.service,booking.day,booking.time,booking.options.join(", ") || "Aucune"];
+  const details=[booking.name,booking.phone,booking.service,"À convenir","À convenir",booking.options.join(", ") || "Aucune"];
   const parameters=details.map(value=>({type:"text",text:plain(value)}));
   await Promise.allSettled([...new Set(recipients)].filter(phone=>/^\d{8,15}$/.test(phone)).map(async to=>{
     try {
@@ -226,18 +226,20 @@ async function api(request,env,path) {
     const body=await readBody();
     const name=user?.name ?? asText(body.name,100,2);
     const phone=user?.phone ?? phoneNumber(body.phone);
-    const service=asText(body.service,140,1);
+    const requested=Array.isArray(body.services) ? body.services : [body.service];
+    if (requested.length<1 || requested.length>8) fail("Choisissez entre une et huit prestations.");
+    const services=[...new Set(requested.map(value=>asText(value,140,1)))];
     const {config}=await settings(env);
     const catalogue=config.catalogue ?? JSON.parse(new TextDecoder().decode(bytes(assets["/catalogue.json"])));
-    const options=service==="Pack mariée" && Array.isArray(body.options) ? bridalOptions.filter(option=>body.options.includes(option)) : [];
-    if (service!=="Pack mariée" && !catalogue.some(([, ,items])=>items.some(([name])=>name===service))) fail("Cette prestation est indisponible.");
-    if (!validSlot(body.day,body.time)) fail("Choisissez un créneau futur pendant les horaires du salon.");
+    const allowed=new Set(["Pack mariée",...catalogue.flatMap(([, ,items])=>items.map(([name])=>name))]);
+    if (services.some(value=>!allowed.has(value))) fail("Une des prestations est indisponible.");
+    const service=services.join(" · ");
+    const options=services.includes("Pack mariée") && Array.isArray(body.options) ? bridalOptions.filter(option=>body.options.includes(option)) : [];
     await limit(env,"booking:ip:"+(request.headers.get("CF-Connecting-IP") ?? "unknown"),3600,12);
     await limit(env,"booking:phone:"+phone,3600,5);
     const id=crypto.randomUUID();
-    const inserted=await db(env,"INSERT INTO bookings (id,phone,name,account_phone,day,time,service,options,created) SELECT ?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE day=? AND time=? AND status IN ('pending','confirmed'))",id,phone,name,user?.phone ?? null,body.day,body.time,service,JSON.stringify(options),Date.now(),body.day,body.time).run();
-    if (!inserted.meta.changes) fail("Ce créneau vient d’être demandé. Choisissez une autre heure.",409);
-    await notifySalon(env,{id,phone,name,service,day:body.day,time:body.time,options});
+    await db(env,"INSERT INTO bookings (id,phone,name,account_phone,day,time,service,options,created) VALUES (?,?,?,?,?,?,?,?,?)",id,phone,name,user?.phone ?? null,"","",service,JSON.stringify(options),Date.now()).run();
+    await notifySalon(env,{id,phone,name,service,options});
     return json({id},201);
   }
   if (!user) fail("Connectez-vous pour continuer.",401);
@@ -270,7 +272,7 @@ async function api(request,env,path) {
     if (!["confirmed","declined"].includes(status)) fail("Statut invalide.");
     const row = await db(env,"SELECT day,time,status FROM bookings WHERE id=?",asText(id,36,36)).first();
     if (!row || row.status!=="pending") fail("Cette demande a déjà été traitée.",409);
-    if (status==="confirmed" && !validSlot(row.day,row.time)) fail("Ce créneau est passé.",409);
+    if (status==="confirmed" && row.day && !validSlot(row.day,row.time)) fail("Ce créneau est passé.",409);
     const updated = await db(env,"UPDATE OR IGNORE bookings SET status=? WHERE id=? AND status='pending'",status,id).run();
     if (!updated.meta.changes) fail("Ce créneau est déjà confirmé ou la demande a été traitée.",409);
     return json({ok:true});

@@ -2,6 +2,15 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon compte | Les Soeurettes</title><link rel="stylesheet" href="/style.css"><script type="module" src="/account.js"></script></head>
 <body><header class="bar"><div class="wrap nav"><a class="brand" href="/"><img src="/assets/logo.png" alt="Les Soeurettes · Coiffure pour dames"></a><a href="/">Retour au salon</a></div></header>
 <main class="wrap section account"><p class="eyebrow">LES SOEURETTES</p><h1>Mon compte</h1><p id="account-status" role="status">Chargement…</p>
+<section id="device-account" hidden>
+  <p>Enregistrez vos coordonnées sur cet appareil pour préremplir vos demandes par WhatsApp. Un compte avec mot de passe est disponible en mode de réservation en ligne.</p>
+  <form id="device-form">
+    <label>Nom complet<input name="name" autocomplete="name" required minlength="2" maxlength="100"></label>
+    <label>Adresse e-mail<input name="email" type="email" autocomplete="email" maxlength="254"></label>
+    <label>Numéro de téléphone<input name="phone" type="tel" autocomplete="tel" required></label>
+    <div class="actions"><button class="button" type="submit">Enregistrer mes coordonnées</button><button class="button secondary" id="forget-device" type="button" hidden>Effacer mes coordonnées</button><a class="button secondary" href="/?prestation=">Réserver</a></div>
+  </form>
+</section>
 <div id="authentication" hidden>
   <div class="actions" aria-label="Accès au compte"><button type="button" data-mode="login" class="button">Connexion</button><button type="button" data-mode="register" class="button secondary">Créer un compte</button><button type="button" data-mode="reset" class="button secondary">Mot de passe oublié</button></div>
   <form id="credentials">

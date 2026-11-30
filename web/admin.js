@@ -136,7 +136,7 @@ async function bookings() {
   const target=document.querySelector("#admin-bookings");
   target.replaceChildren(...rows.map(row=>{
     const card=element("article",undefined,{class:"request"});
-    card.append(element("h3",row.service),element("p",slot(row.day,row.time)+" · "+statusNames[row.status]),element("p",row.name+" · "+row.phone));
+    card.append(element("h3",row.service),element("p",row.day ? slot(row.day,row.time)+" · "+statusNames[row.status] : statusNames[row.status]),element("p",row.name+" · "+row.phone));
     const options=JSON.parse(row.options);
     if(options.length) card.append(element("p",options.join(" · ")));
     if(row.status==="pending"){

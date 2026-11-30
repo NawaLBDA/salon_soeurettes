@@ -185,3 +185,11 @@ fieldset label{display:block}
 @media(max-height:500px) and (orientation:landscape){
   #preview img,#preview video{max-height:48dvh}
 }
+
+.booking-services{margin:12px 0}
+.service-picker>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:4px}
+.selected-service{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
+.selected-service span{overflow-wrap:anywhere}
+.selected-service button{min-width:42px;min-height:42px;border:0;background:none;color:var(--berry);font-size:1.3rem}
+#selected-services:not(:empty){margin-bottom:8px}
+#result .actions{margin-top:8px}

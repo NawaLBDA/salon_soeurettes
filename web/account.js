@@ -1,4 +1,4 @@
-import {api,element,slot,statusNames} from "./shared.js";
+import {api,element,slot,statusNames,deviceProfile,saveDeviceProfile,isLocalMobile} from "./shared.js";
 const status=document.querySelector("#account-status");
 const auth=document.querySelector("#authentication");
 const profile=document.querySelector("#profile");
@@ -52,7 +52,7 @@ async function show(user) {
   const rows=await api("bookings");
   container.replaceChildren(...rows.map(row=>{
     const card=element("article",undefined,{class:"request"});
-    card.append(element("h3",row.service),element("p",slot(row.day,row.time)+" · "+statusNames[row.status]));
+    card.append(element("h3",row.service),element("p",row.day ? slot(row.day,row.time)+" · "+statusNames[row.status] : statusNames[row.status]));
     const options=JSON.parse(row.options);
     if(options.length) card.append(element("p",options.join(" · ")));
     return card;
@@ -69,8 +69,33 @@ form.onsubmit=async event=>{
 document.querySelector("#logout").onclick=async()=>{
   try{await api("auth/logout",{});location.replace("/compte");}catch(error){status.textContent=error.message;}
 };
+function showDeviceAccount(){
+  status.textContent="";
+  const panel=document.querySelector("#device-account");
+  const deviceForm=document.querySelector("#device-form");
+  const forget=document.querySelector("#forget-device");
+  const saved=deviceProfile();
+  if(saved) for(const key of ["name","email","phone"]) deviceForm.elements[key].value=saved[key] ?? "";
+  forget.hidden=!saved;
+  panel.hidden=false;
+  deviceForm.onsubmit=event=>{
+    event.preventDefault();
+    const data=Object.fromEntries(new FormData(deviceForm));
+    const profile=Object.fromEntries(Object.entries(data).map(([key,value])=>[key,value.trim()]));
+    if(profile.name.length<2 || !isLocalMobile(profile.phone)){status.textContent="Indiquez votre nom complet et un numéro mobile marocain valide.";return;}
+    try {
+      saveDeviceProfile(profile);
+      status.textContent="Vos coordonnées ont été enregistrées sur cet appareil.";
+      forget.hidden=false;
+    } catch {status.textContent="Le stockage sur cet appareil est indisponible.";}
+  };
+  forget.onclick=()=>{
+    try {saveDeviceProfile(null);deviceForm.reset();forget.hidden=true;status.textContent="Coordonnées effacées.";}
+    catch {status.textContent="Le stockage sur cet appareil est indisponible.";}
+  };
+}
 try {
   const {user,bookingMode}=await api("me");
-  if(bookingMode==="phone") location.replace("/#contact");
+  if(bookingMode==="phone") showDeviceAccount();
   else await show(user);
 } catch(error){status.textContent=error.message;}

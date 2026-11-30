@@ -25,11 +25,11 @@ Le mode en ligne utilise SQLite et stocke les médias sur le disque. Passer à P
 
 ## Réservation et notifications WhatsApp
 
-En mode gratuit, le nouveau formulaire prépare un message WhatsApp que la cliente envoie à une des sœurs. Le salon confirme le créneau.
+En mode gratuit, le formulaire prépare un message WhatsApp que la cliente envoie à une des sœurs. Mon compte permet de garder les coordonnées sur cet appareil. Le salon fixe le rendez-vous en répondant.
 
-En mode online, le disque persistant conserve les demandes et bloque les créneaux demandés. Les comptes clientes facultatifs utilisent e-mail et mot de passe. Twilio reste réservé à la connexion des anciens comptes et à la vérification du téléphone administrateur.
+En mode online, le disque persistant conserve les demandes. Les clientes sélectionnent plusieurs prestations et le salon les recontacte pour convenir du jour et de l’heure. Les comptes clientes facultatifs utilisent e-mail et mot de passe. Twilio reste réservé à la connexion des anciens comptes et à la vérification du téléphone administrateur.
 
-Pour les notifications automatiques en mode online, configurez un expéditeur WhatsApp Business Cloud API et un modèle approuvé avec six variables dans cet ordre : nom, téléphone, prestation, date, heure, options. Les destinataires doivent accepter ces notifications.
+Pour les notifications automatiques en mode online, configurez un expéditeur WhatsApp Business Cloud API et un modèle approuvé avec six variables dans cet ordre : nom, téléphone, prestation, date, heure, options. Les champs date et heure contiennent À convenir. Les destinataires doivent accepter ces notifications.
 
 | Variable Render | Valeur |
 | --- | --- |
