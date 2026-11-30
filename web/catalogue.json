@@ -1,0 +1,179 @@
+[
+  [
+    "Coiffure & soins capillaires",
+    "hair",
+    [
+      [
+        "Brushing",
+        30
+      ],
+      [
+        "Coupe + brushing",
+        70
+      ],
+      [
+        "Chignon invitée",
+        200
+      ],
+      [
+        "Chignon mariée",
+        "Sur devis"
+      ],
+      [
+        "Coloration Majirel",
+        "Dès 200 DH"
+      ],
+      [
+        "Coloration professionnelle sans ammoniaque",
+        "Dès 300 DH"
+      ],
+      [
+        "Racines",
+        100
+      ],
+      [
+        "Mèches / ombré / highlights",
+        "Dès 500 DH"
+      ],
+      [
+        "Soin capillaire",
+        150
+      ],
+      [
+        "Protéine",
+        "Dès 800 DH"
+      ]
+    ]
+  ],
+  [
+    "Manucure & pédicure",
+    "nails",
+    [
+      [
+        "Manucure classique",
+        50
+      ],
+      [
+        "Manucure + spa",
+        60
+      ],
+      [
+        "Pédicure",
+        70
+      ],
+      [
+        "Pédicure + spa",
+        80
+      ],
+      [
+        "Pose semi-permanente Semilac",
+        100
+      ],
+      [
+        "Gel",
+        200
+      ],
+      [
+        "BIAB",
+        100
+      ],
+      [
+        "Vernis normal",
+        20
+      ],
+      [
+        "Vernis semi-permanent Venalisa",
+        50
+      ]
+    ]
+  ],
+  [
+    "Épilation",
+    "wax",
+    [
+      [
+        "Épilation totale",
+        260,
+        "Aisselles, bras complets, jambes complètes et maillot intégral"
+      ],
+      [
+        "Épilation maillot intégral",
+        100
+      ],
+      [
+        "Épilation jambes complètes",
+        100
+      ],
+      [
+        "Épilation demi-jambes",
+        50
+      ],
+      [
+        "Épilation bras + aisselles",
+        60
+      ],
+      [
+        "Épilation demi-bras",
+        30
+      ],
+      [
+        "Épilation visage",
+        50
+      ]
+    ]
+  ],
+  [
+    "Soins du visage",
+    "facial",
+    [
+      [
+        "Soin basique",
+        300
+      ],
+      [
+        "Soin spécifique",
+        350
+      ],
+      [
+        "Coup d’éclat",
+        100
+      ],
+      [
+        "Soin anti-âge",
+        350
+      ]
+    ]
+  ],
+  [
+    "Maquillage",
+    "makeup",
+    [
+      [
+        "Maquillage invitée",
+        200
+      ]
+    ]
+  ],
+  [
+    "Beauté du regard",
+    "eyes",
+    [
+      [
+        "Teinture des sourcils",
+        20
+      ],
+      [
+        "Teinture des sourcils avec épilation",
+        50
+      ],
+      [
+        "Duvet + sourcils",
+        30
+      ],
+      [
+        "Extensions de cils",
+        50
+      ]
+    ]
+  ]
+]

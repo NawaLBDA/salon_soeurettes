@@ -1,0 +1,1 @@
+{"name":"les-soeurettes","private":true,"type":"module","engines":{"node":"22.x"},"scripts":{"build":"node build.mjs","start":"node render-server.mjs"}}

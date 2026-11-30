@@ -1,0 +1,19 @@
+﻿export const catalogue = await fetch("/catalogue.json").then(response => response.json());
+export const statusNames = {pending:"En attente",confirmed:"Confirmé",declined:"Refusé"};
+export async function api(path, data) {
+  const options = data === undefined ? {} : {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)};
+  if (data instanceof FormData) { options.headers = {}; options.body = data; }
+  const response = await fetch("/api/"+path,options);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Réessayez dans un instant.");
+  return result;
+}
+export function element(tag,text,attributes={}) {
+  const node=document.createElement(tag);
+  if (text !== undefined) node.textContent=text;
+  for (const [key,value] of Object.entries(attributes)) node.setAttribute(key,value);
+  return node;
+}
+export function slot(day,time) {
+  return new Intl.DateTimeFormat("fr-MA",{dateStyle:"full",timeZone:"Africa/Casablanca"}).format(new Date(day+"T12:00:00Z"))+" à "+time;
+}
