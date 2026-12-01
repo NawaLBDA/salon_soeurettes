@@ -25,13 +25,15 @@ const service = document.querySelector("#service");
 const options = document.querySelector("#options");
 const result = document.querySelector("#result");
 
-function priceLabel(value, id) {
-  const eligible = campaign.percent && (!campaign.category || campaign.category===id);
-  if (typeof value!=="number") {
-    const starting = /^Dès (\d+) DH$/.exec(value);
-    return eligible && starting ? ["Dès "+Math.round(Number(starting[1])*(100-campaign.percent)/100)+" DH",value] : [value];
-  }
-  return eligible ? [Math.round(value*(100-campaign.percent)/100)+" DH",value+" DH"] : [value+" DH"];
+const quotes = new Map();
+function quotePrice(value,id) {
+  const starting=typeof value==="string" && /^Dès (\d+) DH$/.exec(value);
+  const base=typeof value==="number" ? value : starting ? Number(starting[1]) : null;
+  if(base===null) return {amount:null,label:value};
+  const percent=(!campaign.category || campaign.category===id) ? (campaign.percent ?? 0) : 0;
+  const amount=Math.round(base*(100-percent)/100);
+  const prefix=starting ? "Dès " : "";
+  return {amount,starting:Boolean(starting),label:prefix+amount+" DH",old:amount!==base ? prefix+base+" DH" : null};
 }
 for (const [title,id,items] of groups) {
   const card = element("article",undefined,{class:"card"});
@@ -40,7 +42,9 @@ for (const [title,id,items] of groups) {
   const list = element("ul");
   const group = element("optgroup",undefined,{label:title});
   for (const [name,value,note] of items) {
-    const [price,old] = priceLabel(value,id);
+    const quote=quotePrice(value,id);
+    quotes.set(name,quote);
+    const {label:price,old}=quote;
     const button = element("button",undefined,{type:"button","data-book":name});
     const label = element("span",name);
     if (note) label.append(element("small",note));
@@ -70,6 +74,7 @@ for (const [title,id,items] of groups) {
 }
 service.prepend(new Option("Choisir une prestation",""));
 service.add(new Option("Pack mariée · Sur devis","Pack mariée"));
+quotes.set("Pack mariée",{amount:null,label:"Sur devis"});
 service.value = "";
 const phoneMode=bookingMode==="phone";
 const me=phoneMode ? Promise.resolve({user:null}) : api("me").catch(()=>({user:null}));
@@ -82,18 +87,35 @@ const selected=new Set();
 let submitting=false;
 let submitted=false;
 
+const total=document.querySelector("#booking-total");
+let summaryText="";
+function drawTotal(){
+  const items=[...selected].map(name=>quotes.get(name));
+  const priced=items.filter(item=>item.amount!==null);
+  const minimum=priced.some(item=>item.starting);
+  const quoteCount=items.length-priced.length;
+  const amount=priced.reduce((sum,item)=>sum+item.amount,0);
+  summaryText=priced.length
+    ? (minimum ? "À partir de " : "")+amount+" DH"+(quoteCount ? " + sur devis" : "")
+    : "Sur devis";
+  total.hidden=!items.length;
+  total.querySelector("output").textContent=summaryText;
+}
 function drawSelection() {
   selectedList.replaceChildren(...[...selected].map(name=>{
     const row=element("div",undefined,{class:"selected-service"});
     const remove=element("button","×",{type:"button","aria-label":"Retirer "+name});
     remove.onclick=()=>{selected.delete(name);drawSelection();service.focus();};
-    row.append(element("span",name),remove);
+    const label=element("span",name);
+    label.append(element("small",quotes.get(name).label));
+    row.append(label,remove);
     return row;
   }));
   for(const item of service.options) item.disabled=selected.has(item.value);
   options.hidden=!selected.has("Pack mariée");
   if(options.hidden) for(const input of options.querySelectorAll("input")) input.checked=false;
   addService.disabled=!service.value || selected.size>=8;
+  drawTotal();
 }
 function addSelected() {
   if(!service.value || selected.size>=8) return;
@@ -130,7 +152,7 @@ if (requested.has("prestation")) book(requested.get("prestation"));
 dialog.querySelector(".close").onclick=()=>dialog.close();
 form.onchange=()=>{if(!submitting && !submitted) result.hidden=true;};
 function whatsappLinks(details) {
-  const message=["Bonjour, je souhaite prendre rendez-vous.",...details.services,details.name,details.phone,...details.options,"Merci de me contacter pour convenir du jour et de l’heure."].join("\n");
+  const message=["Bonjour, je souhaite prendre rendez-vous.",...details.services,"Total estimé : "+summaryText,details.name,details.phone,...details.options,"Merci de me contacter pour convenir du jour et de l’heure."].join("\n");
   result.textContent="Envoyez le message à l’une des deux sœurs sur WhatsApp. Le salon vous contactera pour confirmer le jour et l’heure.";
   const links=element("div",undefined,{class:"actions"});
   for(const [number,label] of [["212665258789","06 65 25 87 89"],["212665224020","06 65 22 40 20"]]){

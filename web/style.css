@@ -193,3 +193,6 @@ fieldset label{display:block}
 .selected-service button{min-width:42px;min-height:42px;border:0;background:none;color:var(--berry);font-size:1.3rem}
 #selected-services:not(:empty){margin-bottom:8px}
 #result .actions{margin-top:8px}
+.selected-service small{display:block;color:var(--muted);font-size:.88rem}
+#booking-total{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 12px;margin:12px 0;background:var(--rose);border-radius:8px}
+#booking-total output{color:var(--berry);font-weight:700}
