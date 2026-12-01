@@ -41,3 +41,5 @@ Pour les notifications automatiques en mode online, configurez un expéditeur Wh
 | WHATSAPP_RECIPIENTS | Numéros séparés par des virgules. Les deux numéros du salon sont utilisés par défaut. |
 
 Une erreur de livraison apparaît dans les journaux Render. La demande reste consultable dans la gestion des réservations.
+
+Pour créer un nouveau compte administrateur, ouvrez /compte?gestion=1. Le nom complet doit contenir le mot admina et le numéro doit être autorisé dans ADMIN_PHONES, puis vérifié par SMS.

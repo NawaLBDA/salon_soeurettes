@@ -28,3 +28,12 @@ export function saveDeviceProfile(profile) {
   else localStorage.removeItem(profileKey);
 }
 export const isLocalMobile = value => /^(?:0|\+212)[67]\d{8}$/.test(value.replace(/[ .()-]/g,""));
+
+export function showAccountName(profile) {
+  if (!profile?.name) return;
+  const link=document.querySelector(".account-link");
+  if (!link) return;
+  link.textContent=profile.name;
+  link.setAttribute("aria-label","Mon compte — "+profile.name);
+  link.title=profile.name;
+}

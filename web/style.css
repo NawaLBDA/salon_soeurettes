@@ -211,3 +211,9 @@ fieldset label{display:block}
   @keyframes salon-door-right{to{transform:rotateY(92deg)}}
   @keyframes entrance-end{from{visibility:visible}to{visibility:hidden}}
 }
+
+.account-link{display:block;max-width:min(19vw,12ch);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-toast{position:fixed;z-index:8;inset:18px 16px auto auto;max-width:min(420px,calc(100vw - 32px));display:flex;align-items:center;gap:14px;padding:9px 10px 9px 15px;background:#fffaf8;color:var(--dark);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 22px #3c203125;animation:gallery-in .35s ease-out}
+.account-toast span{overflow-wrap:anywhere}
+.account-toast button{flex:none;width:44px;height:44px;border:0;border-radius:50%;color:var(--berry);background:var(--rose);font-size:1.25rem;cursor:pointer}
+.account button[aria-busy=true]{opacity:.75;cursor:progress}

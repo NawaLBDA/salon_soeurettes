@@ -47,7 +47,7 @@ async function show(user) {
   auth.hidden=true;
   profile.hidden=false;
   status.textContent=admin && !user.admin ? "Ce compte ne dispose pas des droits d’administration." : "Bonjour, "+user.name+".";
-  document.querySelector("#manage").hidden=!user.admin;
+  document.querySelector("#admin-section").hidden=!user.admin;
   const container=document.querySelector("#requests");
   const rows=await api("bookings");
   container.replaceChildren(...rows.map(row=>{
@@ -61,10 +61,18 @@ async function show(user) {
 }
 form.onsubmit=async event=>{
   event.preventDefault();
+  const action=mode;
   submit.disabled=true;
-  try {const {user}=await api((legacy ? "auth/" : "auth/email/")+mode,Object.fromEntries(new FormData(form))); form.reset(); await show(user);}
+  submit.setAttribute("aria-busy","true");
+  submit.textContent=action==="register" ? "Création…" : "Connexion…";
+  try {
+    const {user}=await api((legacy ? "auth/" : "auth/email/")+action,Object.fromEntries(new FormData(form)));
+    if(action==="register"){location.replace("/?compte=cree");return;}
+    form.reset();
+    await show(user);
+  }
   catch(error){status.textContent=error.message;}
-  finally{submit.disabled=false;}
+  finally{submit.disabled=false;submit.removeAttribute("aria-busy");submit.textContent=labels[mode];}
 };
 document.querySelector("#logout").onclick=async()=>{
   try{await api("auth/logout",{});location.replace("/compte");}catch(error){status.textContent=error.message;}
@@ -75,6 +83,7 @@ function showDeviceAccount(){
   const deviceForm=document.querySelector("#device-form");
   const forget=document.querySelector("#forget-device");
   const saved=deviceProfile();
+  if(saved) status.textContent="Bonjour, "+saved.name+".";
   if(saved) for(const key of ["name","email","phone"]) deviceForm.elements[key].value=saved[key] ?? "";
   forget.hidden=!saved;
   panel.hidden=false;
@@ -85,8 +94,7 @@ function showDeviceAccount(){
     if(profile.name.length<2 || !isLocalMobile(profile.phone)){status.textContent="Indiquez votre nom complet et un numéro mobile marocain valide.";return;}
     try {
       saveDeviceProfile(profile);
-      status.textContent="Vos coordonnées ont été enregistrées sur cet appareil.";
-      forget.hidden=false;
+      location.replace("/?compte=appareil");
     } catch {status.textContent="Le stockage sur cet appareil est indisponible.";}
   };
   forget.onclick=()=>{

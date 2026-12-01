@@ -87,6 +87,9 @@ async function authenticate(path,request,env,body) {
   }
   const register = path === "/api/auth/register";
   const name = register ? asText(body.name,100,2) : account?.name;
+  if (register && isAdmin(env,phone,true) && !/\badmina\b/iu.test(name)) {
+    fail("Ajoutez le mot admina à votre nom pour créer le compte de gestion.");
+  }
   const code = asText(body.code,8,4);
   if (!/^\d{4,8}$/.test(code)) fail("Saisissez le code SMS.");
   const check = await verify(env,"VerificationCheck",{To:phone,Code:code});

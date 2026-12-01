@@ -1,4 +1,4 @@
-import {catalogue,api,element,deviceProfile,isLocalMobile} from "./shared.js";
+import {catalogue,api,element,deviceProfile,isLocalMobile,showAccountName} from "./shared.js";
 
 const {config,bookingMode} = await api("site").catch(()=>({config:{media:{},campaign:{}}}));
 const groups = config.catalogue ?? catalogue;
@@ -78,6 +78,26 @@ quotes.set("Pack mariée",{amount:null,label:"Sur devis"});
 service.value = "";
 const phoneMode=bookingMode==="phone";
 const me=phoneMode ? Promise.resolve({user:null}) : api("me").catch(()=>({user:null}));
+me.then(({user})=>{
+  const profile=phoneMode ? deviceProfile() : user;
+  showAccountName(profile);
+  const url=new URL(location.href);
+  const message=url.searchParams.get("compte");
+  if(!message) return;
+  url.searchParams.delete("compte");
+  history.replaceState(history.state,"",url);
+  if(!profile) return;
+  const text=message==="cree" && user ? "Compte créé" : message==="appareil" && phoneMode ? "Coordonnées enregistrées sur cet appareil" : "";
+  if(!text) return;
+  const toast=document.querySelector("#account-toast");
+  const label=toast.querySelector("span");
+  toast.hidden=false;
+  label.textContent=text+" · "+profile.name;
+  const close=()=>{toast.hidden=true;};
+  toast.querySelector("button").onclick=close;
+  setTimeout(close,6500);
+});
+
 const nameInput=document.querySelector("#booking-name");
 const phoneInput=document.querySelector("#booking-phone");
 const send=form.querySelector("[type=submit]");

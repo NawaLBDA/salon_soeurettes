@@ -1,4 +1,4 @@
-import {api,catalogue,element} from "./shared.js";
+import {api,catalogue,element,deviceProfile,showAccountName} from "./shared.js";
 
 const filters = document.querySelector("#filters");
 const category = document.querySelector("#category");
@@ -72,10 +72,12 @@ more.onclick = () => {
 };
 
 try{
-  const [{config}, examples] = await Promise.all([
+  const [{config,bookingMode}, examples] = await Promise.all([
     api("site"),
     fetch("/gallery.json").then(response=>response.ok ? response.json() : {}).catch(()=>({}))
   ]);
+  if(bookingMode==="phone") showAccountName(deviceProfile());
+  else api("me").then(({user})=>showAccountName(user)).catch(()=>{});
   const logo = config.media.logo?.[0];
   if (logo) document.querySelector(".brand img").src = logo.url;
   const groups = (config.catalogue ?? catalogue).concat([["Pack mariée","bridal-experience",[]]]);
