@@ -197,3 +197,17 @@ fieldset label{display:block}
 .booking-submit{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px}
 #booking-total{margin-inline-start:auto;color:var(--berry);font-weight:700}
 #booking-total output{color:var(--berry);font-weight:700}
+
+.salon-entrance{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .salon-entrance{position:fixed;inset:0;z-index:10;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;animation:entrance-end 1.15s linear both}
+  .salon-door{position:relative;overflow:hidden;background:linear-gradient(130deg,#f7e6e6,#dcc1c3);border:6px solid #fff6f4;box-shadow:inset 0 0 0 1px #b68f97}
+  .salon-door::before{content:"";position:absolute;inset:7% 8%;border:1px solid #fff8f6;background:linear-gradient(145deg,#fff8f4cc,#ebd1d34d 56%,#fff9f588);box-shadow:inset 0 0 18px #fff8f478}
+  .salon-door::after{content:"";position:absolute;top:53%;right:12%;width:5px;height:42px;border-radius:6px;background:#885362;box-shadow:1px 2px 3px #5b35453b}
+  .salon-door:first-child{transform-origin:left center;animation:salon-door-left .95s .12s cubic-bezier(.45,0,.25,1) both}
+  .salon-door:last-child{transform-origin:right center;animation:salon-door-right .95s .12s cubic-bezier(.45,0,.25,1) both}
+  .salon-door:last-child::after{left:12%;right:auto}
+  @keyframes salon-door-left{to{transform:perspective(1050px) rotateY(78deg) translateX(-105%);opacity:0}}
+  @keyframes salon-door-right{to{transform:perspective(1050px) rotateY(-78deg) translateX(105%);opacity:0}}
+  @keyframes entrance-end{0%,93%{visibility:visible}100%{visibility:hidden}}
+}
