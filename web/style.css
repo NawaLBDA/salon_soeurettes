@@ -200,14 +200,14 @@ fieldset label{display:block}
 
 .salon-entrance{display:none}
 @media(prefers-reduced-motion:no-preference){
-  .salon-entrance{position:fixed;inset:0;z-index:10;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;animation:entrance-end 1.15s linear both}
-  .salon-door{position:relative;overflow:hidden;background:linear-gradient(130deg,#f7e6e6,#dcc1c3);border:6px solid #fff6f4;box-shadow:inset 0 0 0 1px #b68f97}
-  .salon-door::before{content:"";position:absolute;inset:7% 8%;border:1px solid #fff8f6;background:linear-gradient(145deg,#fff8f4cc,#ebd1d34d 56%,#fff9f588);box-shadow:inset 0 0 18px #fff8f478}
-  .salon-door::after{content:"";position:absolute;top:53%;right:12%;width:5px;height:42px;border-radius:6px;background:#885362;box-shadow:1px 2px 3px #5b35453b}
-  .salon-door:first-child{transform-origin:left center;animation:salon-door-left .95s .12s cubic-bezier(.45,0,.25,1) both}
-  .salon-door:last-child{transform-origin:right center;animation:salon-door-right .95s .12s cubic-bezier(.45,0,.25,1) both}
-  .salon-door:last-child::after{left:12%;right:auto}
-  @keyframes salon-door-left{to{transform:perspective(1050px) rotateY(78deg) translateX(-105%);opacity:0}}
-  @keyframes salon-door-right{to{transform:perspective(1050px) rotateY(-78deg) translateX(105%);opacity:0}}
-  @keyframes entrance-end{0%,93%{visibility:visible}100%{visibility:hidden}}
+  .salon-entrance{position:fixed;inset:0;z-index:10;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;perspective:1050px;animation:entrance-end 2.1s linear both}
+  .salon-door{position:relative;overflow:hidden;background:linear-gradient(145deg,#f9eeed,#dec3c6);border:clamp(9px,1.5vw,20px) solid #fff;box-shadow:inset 0 0 0 1px #b8a0a4,inset 0 0 10px #8568712e;backface-visibility:hidden}
+  .salon-door::before{content:"";position:absolute;inset:5% 7%;border:2px solid #ffffffd9;background:linear-gradient(125deg,transparent 25%,#fff9f680 41%,#fff8f446 45%,transparent 61%);box-shadow:inset 0 0 18px #fff8f478}
+  .salon-door::after{content:"";position:absolute;top:51%;right:9%;width:7px;height:48px;border-radius:6px;background:linear-gradient(90deg,#876d70,#e5d9d8 48%,#9a7b80);box-shadow:2px 3px 4px #5b354550}
+  .salon-door:first-child{transform-origin:left center;animation:salon-door-left 1.75s .15s cubic-bezier(.45,.12,.24,1) both}
+  .salon-door:last-child{transform-origin:right center;animation:salon-door-right 1.75s .25s cubic-bezier(.45,.12,.24,1) both}
+  .salon-door:last-child::after{left:9%;right:auto}
+  @keyframes salon-door-left{to{transform:rotateY(-92deg)}}
+  @keyframes salon-door-right{to{transform:rotateY(92deg)}}
+  @keyframes entrance-end{from{visibility:visible}to{visibility:hidden}}
 }
