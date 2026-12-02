@@ -35,7 +35,7 @@ async function passwordHash(password,salt) {
 async function limit(env,key,seconds,max) {
   const window = Math.floor(Date.now()/1000/seconds);
   const scopedKey = await digest(key);
-  const row = await db(env,"INSERT INTO limits VALUES (?,?,1) ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN window=excluded.window THEN hits+1 ELSE 1 END, window=excluded.window RETURNING hits",scopedKey,window).first();
+  const row = await db(env,`INSERT INTO limits (key,"window",hits) VALUES (?,?,1) ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN limits."window"=excluded."window" THEN limits.hits+1 ELSE 1 END, "window"=excluded."window" RETURNING hits`,scopedKey,window).first();
   if (row.hits > max) fail("Trop de tentatives. Réessayez plus tard.",429);
 }
 function isAdmin(env,phone,verified) {
@@ -120,12 +120,23 @@ async function emailAuthentication(path,request,env,body) {
   }
   const phone=phoneNumber(body.phone);
   const name=asText(body.name,100,2);
-  if ((env.ADMIN_PHONES ?? "").split(",").map(value=>value.trim()).includes(phone)) fail("Utilisez la connexion par téléphone pour ce numéro.");
+  const adminPhone=isAdmin(env,phone,true);
+  let adminRole=0;
+  if (adminPhone) {
+    const setupCode=env.ADMIN_SETUP_CODE ?? "";
+    const supplied=typeof body.adminCode==="string" ? body.adminCode : "";
+    await limit(env,"admin-setup:"+phone,3600,8);
+    if (setupCode.length<24 || supplied.length>256 || !equals(await digest(supplied),await digest(setupCode))) {
+      fail("Utilisez le code de configuration du salon ou la connexion par téléphone.",403);
+    }
+    if (!/\badmina\b/iu.test(name)) fail("Ajoutez le mot admina à votre nom pour créer le compte de gestion.");
+    adminRole=2;
+  }
   const salt=random(24);
   const hash=await passwordHash(password,salt);
-  const inserted=await db(env,"INSERT OR IGNORE INTO accounts (phone,name,salt,password,email,phone_verified) VALUES (?,?,?,?,?,0)",phone,name,salt,hash,email).run();
+  const inserted=await db(env,"INSERT OR IGNORE INTO accounts (phone,name,salt,password,email,phone_verified) VALUES (?,?,?,?,?,?)",phone,name,salt,hash,email,adminRole).run();
   if (!inserted.meta.changes) fail("Ce numéro ou cette adresse e-mail est déjà associé à un compte.",409);
-  return createSession(env,{phone,name,phone_verified:0});
+  return createSession(env,{phone,name,phone_verified:adminRole});
 }
 async function notifySalon(env,booking) {
   const {WHATSAPP_TOKEN:token,WHATSAPP_PHONE_ID:sender,WHATSAPP_TEMPLATE:template,WHATSAPP_GRAPH_VERSION:version}=env;
@@ -214,7 +225,7 @@ async function api(request,env,path) {
     return json({busy:results.map(row=>row.time)});
   }
   const user = await session(request,env);
-  if (!post && path==="/api/me") return json({user:user ? {name:user.name,phone:user.phone,admin:user.admin} : null});
+  if (!post && path==="/api/me") return json({user:user ? {name:user.name,phone:user.phone,admin:user.admin} : null,adminSetup:(env.ADMIN_SETUP_CODE?.length ?? 0)>=24});
 
   if (post && path==="/api/auth/logout") {
     if (!user) fail("Connectez-vous pour continuer.",401);

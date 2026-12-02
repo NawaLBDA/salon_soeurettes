@@ -8,16 +8,20 @@ import {DatabaseSync} from "node:sqlite";
 import app from "./dist/server/index.js";
 
 const hosted = process.env.RENDER === "true";
-const phoneOnly = process.env.BOOKING_MODE === "phone" || (hosted && process.env.BOOKING_MODE !== "online");
-if (hosted && !phoneOnly && !process.env.DATA_DIR) throw new Error("Set DATA_DIR to the Render persistent disk mount.");
+const databaseUrl = process.env.DATABASE_URL;
+const phoneOnly = process.env.BOOKING_MODE === "phone" || (hosted && !databaseUrl && process.env.BOOKING_MODE !== "online");
+const usePostgres = !phoneOnly && Boolean(databaseUrl);
+const useDisk = !phoneOnly && !usePostgres;
+const postgres = usePostgres ? await (await import("./postgres-store.mjs")).connectPostgres(databaseUrl) : null;
+if (hosted && useDisk && !process.env.DATA_DIR) throw new Error("Set DATA_DIR to the Render persistent disk mount.");
 const data = resolve(process.env.DATA_DIR || "storage");
 const uploads = join(data,"media");
-if (hosted && !phoneOnly) await stat(data);
-if (!phoneOnly) await mkdir(uploads,{recursive:true});
-const sql = phoneOnly ? null : new DatabaseSync(join(data,"salon.sqlite"));
+if (hosted && useDisk) await stat(data);
+if (useDisk) await mkdir(uploads,{recursive:true});
+const sql = useDisk ? new DatabaseSync(join(data,"salon.sqlite")) : null;
 sql?.exec("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; CREATE TABLE IF NOT EXISTS applied_migrations (file TEXT PRIMARY KEY);");
 const migrations = new URL("./drizzle/", import.meta.url);
-const migrationFiles = phoneOnly ? [] : (await readdir(migrations)).filter(name=>name.endsWith(".sql")).sort();
+const migrationFiles = !useDisk ? [] : (await readdir(migrations)).filter(name=>name.endsWith(".sql")).sort();
 for (const file of migrationFiles) {
   if (sql.prepare("SELECT 1 FROM applied_migrations WHERE file=?").get(file)) continue;
   const migration = await readFile(new URL(file,migrations),"utf8");
@@ -56,7 +60,7 @@ async function serveVideo(incoming,outgoing,name) {
 }
 const env = {
   ...process.env,
-  DB:phoneOnly ? undefined : {
+  DB:postgres ?? (useDisk ? {
     prepare(query){
       return {bind(...args){
         const statement=sql.prepare(query);
@@ -68,8 +72,8 @@ const env = {
       }};
     },
     batch(statements){return transaction(()=>statements.map(statement=>statement.run()));}
-  },
-  BUCKET:phoneOnly ? undefined : {
+  } : undefined),
+  BUCKET:!useDisk ? undefined : {
     async put(key,stream){
       const target=join(uploads,key);
       const temp=target+".tmp";
@@ -92,7 +96,7 @@ createServer(async (incoming,outgoing)=>{
     const target=new URL((hosted?"https://":"http://")+host);
     const url=new URL(incoming.url,target);
     if (url.origin!==target.origin) {outgoing.writeHead(400).end();return;}
-    if(url.pathname==="/health") {sql?.prepare("SELECT 1").get();outgoing.writeHead(200).end("OK");return;}
+    if(url.pathname==="/health") {if(postgres) await postgres.check(); else sql?.prepare("SELECT 1").get();outgoing.writeHead(200).end("OK");return;}
     const video=/^\/videos\/([a-z0-9-]+\.mp4)$/.exec(url.pathname);
     if (video) {await serveVideo(incoming,outgoing,video[1]);return;}
     const headers=new Headers(incoming.headers);

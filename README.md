@@ -4,9 +4,19 @@ Le service web Render démarre par défaut en mode réservation par téléphone.
 
 ## Hébergement gratuit
 
-Dans Render, connectez le dépôt et la branche main. Pour un service créé manuellement, utilisez Node.js 22, npm run build en build et npm start au démarrage. Le fichier render.yaml fournit aussi un Blueprint gratuit. Aucun disque ni aucune variable d’environnement ne sont requis pour ce mode.
+Dans Render, connectez le dépôt et la branche main. Pour un service créé manuellement, utilisez Node.js 22, npm ci && npm run build en build et npm start au démarrage. Le fichier render.yaml fournit aussi un Blueprint gratuit. Aucun disque ni aucune variable d’environnement ne sont requis pour ce mode.
 
-## Réservation en ligne avec stockage persistant
+## PostgreSQL sur Render gratuit
+
+Créez une base dans Neon, copiez la chaîne de connexion PostgreSQL proposée dans le panneau Connect, puis ajoutez cette valeur comme secret DATABASE_URL dans Environment sur Render. Laissez les paramètres TLS fournis par Neon. Retirez BOOKING_MODE=phone ou remplacez-le par online. DATA_DIR est uniquement utilisé en mode SQLite. Déployez ensuite le dernier commit. Le serveur initialise les tables PostgreSQL au premier démarrage.
+
+Pour créer un administrateur sans SMS, ajoutez ADMIN_PHONES et ADMIN_SETUP_CODE dans Render. Générez un code aléatoire de 24 caractères minimum et gardez-le privé. Ouvrez /compte?gestion=1, créez un compte avec e-mail, mot de passe, numéro autorisé et un nom contenant admina, puis retirez ADMIN_SETUP_CODE une fois les comptes du salon créés. La connexion suivante se fait par e-mail et mot de passe.
+
+PostgreSQL conserve les comptes, réservations et réglages. Les photos et vidéos du dépôt restent disponibles. Les nouveaux téléversements du tableau de bord nécessitent un stockage de fichiers séparé. Les anciennes données SQLite ne sont pas importées automatiquement.
+
+[Connexion Neon](https://neon.com/docs/connect/connect-from-any-app) · [Variables Render](https://render.com/docs/configure-environment-variables)
+
+## Option SQLite avec disque persistant
 
 Pour activer ultérieurement les comptes, les réservations en ligne et l’administration, sélectionnez un service payant, montez un disque persistant sur /var/data, puis ajoutez les variables suivantes dans Render.
 
@@ -27,7 +37,7 @@ Le mode en ligne utilise SQLite et stocke les médias sur le disque. Passer à P
 
 En mode gratuit, le formulaire prépare un message WhatsApp que la cliente envoie à une des sœurs. Mon compte permet de garder les coordonnées sur cet appareil. Le salon fixe le rendez-vous en répondant.
 
-En mode online, le disque persistant conserve les demandes. Les clientes sélectionnent plusieurs prestations et le salon les recontacte pour convenir du jour et de l’heure. Les comptes clientes facultatifs utilisent e-mail et mot de passe. Twilio reste réservé à la connexion des anciens comptes et à la vérification du téléphone administrateur.
+En mode online, PostgreSQL ou SQLite avec disque persistant conserve les demandes. Les clientes sélectionnent plusieurs prestations et le salon les recontacte pour convenir du jour et de l’heure. Les comptes clientes facultatifs utilisent e-mail et mot de passe. Twilio reste réservé à la connexion des anciens comptes et à la vérification du téléphone administrateur.
 
 Pour les notifications automatiques en mode online, configurez un expéditeur WhatsApp Business Cloud API et un modèle approuvé avec six variables dans cet ordre : nom, téléphone, prestation, date, heure, options. Les champs date et heure contiennent À convenir. Les destinataires doivent accepter ces notifications.
 
@@ -42,4 +52,4 @@ Pour les notifications automatiques en mode online, configurez un expéditeur Wh
 
 Une erreur de livraison apparaît dans les journaux Render. La demande reste consultable dans la gestion des réservations.
 
-Pour créer un nouveau compte administrateur, ouvrez /compte?gestion=1. Le nom complet doit contenir le mot admina et le numéro doit être autorisé dans ADMIN_PHONES, puis vérifié par SMS.
+Pour la création d’un compte administrateur via Twilio, ouvrez /compte?gestion=1&telephone=1. Le nom complet doit contenir le mot admina et le numéro doit être autorisé dans ADMIN_PHONES, puis vérifié par SMS.

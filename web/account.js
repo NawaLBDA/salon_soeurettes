@@ -1,4 +1,4 @@
-import {api,element,slot,statusNames,deviceProfile,saveDeviceProfile,isLocalMobile} from "./shared.js";
+﻿import {api,element,slot,statusNames,deviceProfile,saveDeviceProfile,isLocalMobile} from "./shared.js";
 const status=document.querySelector("#account-status");
 const auth=document.querySelector("#authentication");
 const profile=document.querySelector("#profile");
@@ -7,7 +7,8 @@ const submit=form.querySelector("[type=submit]");
 const code=document.querySelector("#send-code");
 const params=new URLSearchParams(location.search);
 const admin=params.has("gestion");
-const legacy=admin || params.has("telephone");
+const legacy=params.has("telephone");
+let adminCodeEnabled=false;
 const next=admin ? "/admin" : params.has("prestation") ? "/?prestation="+encodeURIComponent(params.get("prestation")) : "";
 const labels={login:"Se connecter",register:"Créer mon compte",reset:"Définir un nouveau mot de passe"};
 let mode="login";
@@ -24,6 +25,9 @@ function setMode(value) {
   form.elements.email.required=!legacy;
   form.elements.phone.required=needsPhone;
   form.elements.code.required=legacy && mode!=="login";
+  document.querySelector("#admin-code-label").hidden=!adminCodeEnabled || !register;
+  form.elements.adminCode.required=adminCodeEnabled && register;
+  form.elements.adminCode.disabled=!adminCodeEnabled || !register;
   auth.querySelector('[data-mode="reset"]').hidden=!legacy;
   form.elements.code.value="";
   form.elements.password.autocomplete=mode==="login"?"current-password":"new-password";
@@ -103,7 +107,9 @@ function showDeviceAccount(){
   };
 }
 try {
-  const {user,bookingMode}=await api("me");
+  const {user,bookingMode,adminSetup}=await api("me");
+  adminCodeEnabled=admin && adminSetup && !params.has("telephone");
+  document.querySelector("#phone-signin").hidden=!admin || legacy;
   if(bookingMode==="phone") showDeviceAccount();
   else await show(user);
 } catch(error){status.textContent=error.message;}

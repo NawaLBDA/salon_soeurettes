@@ -3,3 +3,4 @@
 /.dev.vars*
 /.wrangler/
 /storage/
+/node_modules/
