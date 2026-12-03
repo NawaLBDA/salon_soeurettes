@@ -201,8 +201,8 @@ fieldset label{display:block}
 .salon-entrance{display:none}
 @media(prefers-reduced-motion:no-preference){
   .salon-entrance{position:fixed;inset:0;z-index:10;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;perspective:1050px;animation:entrance-end 2.1s linear both}
-  .salon-door{position:relative;overflow:hidden;background:linear-gradient(145deg,#f9eeed,#dec3c6);border:clamp(9px,1.5vw,20px) solid #fff;box-shadow:inset 0 0 0 1px #b8a0a4,inset 0 0 10px #8568712e;backface-visibility:hidden}
-  .salon-door::before{content:"";position:absolute;inset:5% 7%;border:2px solid #ffffffd9;background:linear-gradient(125deg,transparent 25%,#fff9f680 41%,#fff8f446 45%,transparent 61%);box-shadow:inset 0 0 18px #fff8f478}
+  .salon-door{position:relative;overflow:hidden;background:#adb7bf;border:clamp(9px,1.5vw,20px) solid #fff;box-shadow:inset 0 0 0 1px #65717a;backface-visibility:hidden}
+  .salon-door::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff36,#37464f19),linear-gradient(to right,#5c6873 1px,transparent 2px),linear-gradient(to bottom,#5c6873 1px,transparent 2px),conic-gradient(from 45deg,#aab7c0 0 25%,#f9f8f2 25% 50%,#aab7c0 50% 75%,#f9f8f2 75%);background-size:100% 100%,50% 25%,50% 25%,50% 25%;box-shadow:inset 0 0 24px #29394430}
   .salon-door::after{content:"";position:absolute;top:51%;right:9%;width:7px;height:48px;border-radius:6px;background:linear-gradient(90deg,#876d70,#e5d9d8 48%,#9a7b80);box-shadow:2px 3px 4px #5b354550}
   .salon-door:first-child{transform-origin:left center;animation:salon-door-left 1.75s .15s cubic-bezier(.45,.12,.24,1) both}
   .salon-door:last-child{transform-origin:right center;animation:salon-door-right 1.75s .25s cubic-bezier(.45,.12,.24,1) both}
@@ -217,3 +217,4 @@ fieldset label{display:block}
 .account-toast span{overflow-wrap:anywhere}
 .account-toast button{flex:none;width:44px;height:44px;border:0;border-radius:50%;color:var(--berry);background:var(--rose);font-size:1.25rem;cursor:pointer}
 .account button[aria-busy=true]{opacity:.75;cursor:progress}
+.hero-storefront img[src="assets/storefront-fleurs.jpg"]{aspect-ratio:16/9}
