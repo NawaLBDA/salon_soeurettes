@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap');
 :root{--ink:#2d2026;--muted:#65525a;--berry:#722e46;--dark:#4a2031;--rose:#f5e6e9;--paper:#fffaf8;--line:#ead7dc;--serif:"Playfair Display",Georgia,serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:1rem}
@@ -217,4 +217,4 @@ fieldset label{display:block}
 .account-toast span{overflow-wrap:anywhere}
 .account-toast button{flex:none;width:44px;height:44px;border:0;border-radius:50%;color:var(--berry);background:var(--rose);font-size:1.25rem;cursor:pointer}
 .account button[aria-busy=true]{opacity:.75;cursor:progress}
-.hero-storefront img[src="assets/storefront-fleurs.jpg"]{aspect-ratio:16/9}
+.hero-storefront img[src="assets/storefront-fleurs.jpg"]{aspect-ratio:1.39;object-position:right center}
