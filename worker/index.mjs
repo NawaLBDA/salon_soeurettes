@@ -233,10 +233,7 @@ async function api(request,env,path) {
     return json({ok:true},200,{"Set-Cookie":"__Host-salon=; Max-Age=0; "+cookies});
   }
   if (path==="/api/bookings") {
-    if (!post) {
-      if (!user) fail("Connectez-vous pour continuer.",401);
-      return json((await db(env,"SELECT id,day,time,service,options,status FROM bookings WHERE account_phone=? ORDER BY created DESC LIMIT 100",user.phone).all()).results);
-    }
+    if (!post) fail("Accès réservé à la gestion du salon.",user ? 403 : 401);
     const body=await readBody();
     const name=user?.name ?? asText(body.name,100,2);
     const phone=user?.phone ?? phoneNumber(body.phone);
@@ -258,6 +255,10 @@ async function api(request,env,path) {
   }
   if (!user) fail("Connectez-vous pour continuer.",401);
   if (!user.admin) fail("Accès réservé à l’administration.",403);
+  if (!post && path==="/api/admin/notifications") {
+    const row=await db(env,"SELECT COUNT(*) AS pending FROM bookings WHERE status='pending'").first();
+    return json({pending:Number(row.pending)});
+  }
   if (post && path==="/api/admin/settings") {
     const body = await readBody();
     if (!Number.isInteger(body.revision) || body.revision<0) fail("Version invalide.");

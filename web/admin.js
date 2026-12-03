@@ -1,4 +1,4 @@
-import {catalogue,api,element,slot,statusNames} from "./shared.js";
+import {catalogue,api,element,slot,statusNames,watchPending} from "./shared.js";
 const feedback=document.querySelector("#admin-status");
 const management=document.querySelector("#management");
 const form=document.querySelector("#settings");
@@ -144,7 +144,7 @@ async function bookings() {
       for(const [label,status] of [["Confirmer","confirmed"],["Refuser","declined"]]) {
         controls.append(button(label,async()=>{
           if(!confirm(label+" cette demande ?")) return;
-          try{await api("admin/bookings",{id:row.id,status});await bookings();say("Demande mise à jour.");}
+          try{await api("admin/bookings",{id:row.id,status});await bookings();document.dispatchEvent(new Event("booking-updated"));say("Demande mise à jour.");}
           catch(error){say(error.message);}
         }));
       }
@@ -172,6 +172,11 @@ try {
     for(const [key,value] of Object.entries(draft.campaign))form.elements[key].value=value;
     management.hidden=false;
     say("Connectée en tant que "+user.name+".");
+    const refreshBadge=watchPending(document.querySelector("[data-pending]"));
+    document.querySelector("#refresh-bookings").onclick=async()=>{
+      try {await bookings();await refreshBadge();say("Demandes actualisées.");}
+      catch(error){say(error.message);}
+    };
     await bookings();
   }
 }catch(error){say(error.message);}

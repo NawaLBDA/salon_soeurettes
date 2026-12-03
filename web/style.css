@@ -218,3 +218,6 @@ fieldset label{display:block}
 .account-toast button{flex:none;width:44px;height:44px;border:0;border-radius:50%;color:var(--berry);background:var(--rose);font-size:1.25rem;cursor:pointer}
 .account button[aria-busy=true]{opacity:.75;cursor:progress}
 .hero-storefront img[src="assets/storefront-fleurs.jpg"]{aspect-ratio:1.39;object-position:right center}
+
+.notice-count{display:inline-grid;place-items:center;min-width:1.7em;border-radius:999px;background:var(--berry);color:white;padding:1px 7px;font:700 .83rem/1.6 system-ui,sans-serif}
+.contact-whatsapp{margin-bottom:16px}

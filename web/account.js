@@ -1,4 +1,4 @@
-﻿import {api,element,slot,statusNames,deviceProfile,saveDeviceProfile,isLocalMobile} from "./shared.js";
+import {api,deviceProfile,saveDeviceProfile,isLocalMobile,watchPending} from "./shared.js";
 const status=document.querySelector("#account-status");
 const auth=document.querySelector("#authentication");
 const profile=document.querySelector("#profile");
@@ -52,16 +52,7 @@ async function show(user) {
   profile.hidden=false;
   status.textContent=admin && !user.admin ? "Ce compte ne dispose pas des droits d’administration." : "Bonjour, "+user.name+".";
   document.querySelector("#admin-section").hidden=!user.admin;
-  const container=document.querySelector("#requests");
-  const rows=await api("bookings");
-  container.replaceChildren(...rows.map(row=>{
-    const card=element("article",undefined,{class:"request"});
-    card.append(element("h3",row.service),element("p",row.day ? slot(row.day,row.time)+" · "+statusNames[row.status] : statusNames[row.status]));
-    const options=JSON.parse(row.options);
-    if(options.length) card.append(element("p",options.join(" · ")));
-    return card;
-  }));
-  if(!rows.length) container.append(element("p","Vous n’avez aucune demande pour le moment."));
+  if(user.admin) watchPending(document.querySelector("[data-pending]"));
 }
 form.onsubmit=async event=>{
   event.preventDefault();

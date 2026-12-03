@@ -53,3 +53,9 @@ Pour les notifications automatiques en mode online, configurez un expéditeur Wh
 Une erreur de livraison apparaît dans les journaux Render. La demande reste consultable dans la gestion des réservations.
 
 Pour la création d’un compte administrateur via Twilio, ouvrez /compte?gestion=1&telephone=1. Le nom complet doit contenir le mot admina et le numéro doit être autorisé dans ADMIN_PHONES, puis vérifié par SMS.
+
+### Compteur de demandes
+
+Après connexion administrateur, Mon compte et le tableau de bord affichent le nombre de demandes en attente. Le compteur se met à jour pendant la consultation. Les clientes peuvent envoyer des demandes, sans accès à la liste. Les appels et WhatsApp directs restent en dehors du compteur. Pour recevoir aussi les nouvelles demandes du formulaire sur votre WhatsApp privé, renseignez WHATSAPP_RECIPIENTS dans Render avec les autres paramètres WhatsApp Business.
+
+Sur Render gratuit, une configuration online sans DATABASE_URL ni disque accessible revient au formulaire WhatsApp. La variable DATA_DIR peut être retirée si vous utilisez PostgreSQL ou le mode WhatsApp.

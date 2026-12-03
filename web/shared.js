@@ -37,3 +37,20 @@ export function showAccountName(profile) {
   link.setAttribute("aria-label","Mon compte — "+profile.name);
   link.title=profile.name;
 }
+
+export function watchPending(badge) {
+  async function refresh() {
+    if(document.hidden) return;
+    try {
+      const {pending}=await api("admin/notifications");
+      badge.textContent=String(pending);
+      badge.setAttribute("aria-label",pending+" demandes en attente");
+      badge.hidden=false;
+    } catch {badge.hidden=true;}
+  }
+  refresh();
+  setInterval(refresh,30000);
+  document.addEventListener("visibilitychange",refresh);
+  document.addEventListener("booking-updated",refresh);
+  return refresh;
+}

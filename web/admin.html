@@ -1,10 +1,10 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration | Les Soeurettes</title><link rel="stylesheet" href="/style.css"><script type="module" src="/admin.js"></script></head>
 <body><header class="bar"><div class="wrap nav"><a class="brand" href="/"><img src="/assets/logo.png" alt="Les Soeurettes · Coiffure pour dames"></a><div class="actions"><a href="/">Voir le site</a><a href="/compte">Mon compte</a></div></div></header>
 <main class="wrap section admin"><p class="eyebrow">LES SOEURETTES</p><h1>Administration</h1><p id="admin-status" role="status">Vérification de l’accès…</p><a id="admin-login" class="button" href="/compte?gestion=1" hidden>Se connecter</a>
 <div id="management" hidden>
 <div class="actions admin-nav"><a href="#demandes">Demandes</a><a href="#services">Tarifs</a><a href="#medias">Médias</a><a href="#promotion">Promotion & thème</a><button class="button" type="button" id="save">Enregistrer les modifications</button></div>
-<section id="demandes"><h2>Demandes de rendez-vous</h2><div id="admin-bookings"></div></section>
+<section id="demandes"><h2>Demandes de rendez-vous <span class="notice-count" data-pending aria-live="polite" hidden></span></h2><button class="button secondary" type="button" id="refresh-bookings">Actualiser les demandes</button><div id="admin-bookings"></div></section>
 <form id="settings">
 <section id="services"><h2>Prestations & tarifs</h2><div id="edit-catalogue"></div><button type="button" class="button secondary" id="new-category">Ajouter une catégorie</button></section>
 <section id="medias"><h2>Photos & vidéos</h2><label>Emplacement<select id="media-key"></select></label><div id="media-list"></div><div class="fields"><label>Fichier<input id="media-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><label>Légende<input id="media-label" maxlength="160"></label></div><button type="button" class="button secondary" id="media-add">Ajouter le média</button></section>

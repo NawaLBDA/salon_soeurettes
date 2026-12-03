@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon compte | Les Soeurettes</title><link rel="stylesheet" href="/style.css"><script type="module" src="/account.js"></script></head>
 <body><header class="bar"><div class="wrap nav"><a class="brand" href="/"><img src="/assets/logo.png" alt="Les Soeurettes · Coiffure pour dames"></a><a href="/">Retour au salon</a></div></header>
 <main class="wrap section account"><p class="eyebrow">LES SOEURETTES</p><h1>Mon compte</h1><p id="account-status" role="status">Chargement…</p>
@@ -24,5 +24,5 @@
     <button class="button" type="submit">Se connecter</button>
   </form>
 </div>
-<div id="profile" hidden><div class="actions"><a class="button" href="/?prestation=">Réserver</a><button class="button secondary" type="button" id="logout">Se déconnecter</button></div><section id="admin-section" class="request" hidden><h2>Administration</h2><p>Gérez les tarifs, les promotions, les médias et les demandes du salon.</p><a class="button secondary" href="/admin">Gérer le site</a></section><h2>Mes demandes</h2><div id="requests"></div></div>
+<div id="profile" hidden><div class="actions"><a class="button" href="/?prestation=">Réserver</a><button class="button secondary" type="button" id="logout">Se déconnecter</button></div><section id="admin-section" class="request" hidden><h2>Administration</h2><p>Gérez les tarifs, les promotions, les médias et les demandes du salon.</p><a class="button secondary" href="/admin#demandes">Demandes du salon <span class="notice-count" data-pending aria-live="polite" hidden></span></a> <a class="button secondary" href="/admin">Gérer le site</a></section></div>
 </main></body></html>

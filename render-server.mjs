@@ -8,15 +8,21 @@ import {DatabaseSync} from "node:sqlite";
 import app from "./dist/server/index.js";
 
 const hosted = process.env.RENDER === "true";
-const databaseUrl = process.env.DATABASE_URL;
-const phoneOnly = process.env.BOOKING_MODE === "phone" || (hosted && !databaseUrl && process.env.BOOKING_MODE !== "online");
-const usePostgres = !phoneOnly && Boolean(databaseUrl);
-const useDisk = !phoneOnly && !usePostgres;
-const postgres = usePostgres ? await (await import("./postgres-store.mjs")).connectPostgres(databaseUrl) : null;
-if (hosted && useDisk && !process.env.DATA_DIR) throw new Error("Set DATA_DIR to the Render persistent disk mount.");
+const databaseUrl = process.env.DATABASE_URL?.trim();
+const bookingMode = process.env.BOOKING_MODE;
 const data = resolve(process.env.DATA_DIR || "storage");
 const uploads = join(data,"media");
-if (hosted && useDisk) await stat(data);
+const usePostgres = bookingMode !== "phone" && Boolean(databaseUrl);
+const postgres = usePostgres ? await (await import("./postgres-store.mjs")).connectPostgres(databaseUrl) : null;
+let useDisk = bookingMode !== "phone" && !usePostgres && !hosted;
+if (hosted && !usePostgres && bookingMode==="online") {
+  const mount = process.env.DATA_DIR ? await stat(data).catch(error=>{
+    if(error.code!=="ENOENT") throw error;
+    return null;
+  }) : null;
+  useDisk=Boolean(mount?.isDirectory());
+  if(!useDisk) console.warn("No persistent database configured. Using WhatsApp booking mode.");
+}
 if (useDisk) await mkdir(uploads,{recursive:true});
 const sql = useDisk ? new DatabaseSync(join(data,"salon.sqlite")) : null;
 sql?.exec("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; CREATE TABLE IF NOT EXISTS applied_migrations (file TEXT PRIMARY KEY);");
