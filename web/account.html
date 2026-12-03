@@ -2,6 +2,12 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon compte | Les Soeurettes</title><link rel="stylesheet" href="/style.css"><script type="module" src="/account.js"></script></head>
 <body><header class="bar"><div class="wrap nav"><a class="brand" href="/"><img src="/assets/logo.png" alt="Les Soeurettes · Coiffure pour dames"></a><a href="/">Retour au salon</a></div></header>
 <main class="wrap section account"><p class="eyebrow">LES SOEURETTES</p><h1>Mon compte</h1><p id="account-status" role="status">Chargement…</p>
+<section id="admin-unavailable" class="request" hidden>
+  <h2>Administration indisponible</h2>
+  <p>Le site fonctionne en mode WhatsApp. Les coordonnées enregistrées sur cet appareil ne créent pas de session administrateur.</p>
+  <p>Pour activer la gestion, connectez une base PostgreSQL dans Render avec <code>DATABASE_URL</code> et <code>BOOKING_MODE=online</code>, puis redéployez le service.</p>
+  <a class="button secondary" href="https://github.com/NawaLBDA/salon_soeurettes#postgresql-sur-render-gratuit">Voir le guide de configuration</a>
+</section>
 <section id="device-account" hidden>
   <p>Enregistrez vos coordonnées sur cet appareil pour préremplir vos demandes par WhatsApp. Un compte avec mot de passe est disponible en mode de réservation en ligne.</p>
   <form id="device-form">

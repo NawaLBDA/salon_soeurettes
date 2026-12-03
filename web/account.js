@@ -101,6 +101,9 @@ try {
   const {user,bookingMode,adminSetup}=await api("me");
   adminCodeEnabled=admin && adminSetup && !params.has("telephone");
   document.querySelector("#phone-signin").hidden=!admin || legacy;
-  if(bookingMode==="phone") showDeviceAccount();
+  if(bookingMode==="phone" && admin) {
+    status.textContent="";
+    document.querySelector("#admin-unavailable").hidden=false;
+  } else if(bookingMode==="phone") showDeviceAccount();
   else await show(user);
 } catch(error){status.textContent=error.message;}
