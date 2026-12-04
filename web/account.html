@@ -17,7 +17,8 @@
     <div class="actions"><button class="button" type="submit">Enregistrer mes coordonnées</button><button class="button secondary" id="forget-device" type="button" hidden>Effacer mes coordonnées</button><a class="button secondary" href="/?prestation=">Réserver</a></div>
   </form>
 </section>
-<div id="authentication" hidden>
+<div id="authentication" class="account-auth" hidden>
+  <h2 id="auth-heading">Connexion</h2>
   <div class="actions" aria-label="Accès au compte"><button type="button" data-mode="login" class="button">Connexion</button><button type="button" data-mode="register" class="button secondary">Créer un compte</button><button type="button" data-mode="reset" class="button secondary">Mot de passe oublié</button></div>
   <p id="phone-signin" hidden><a href="/compte?gestion=1&amp;telephone=1">Connexion administrateur par téléphone</a></p>
   <form id="credentials">
@@ -27,7 +28,8 @@
     <label id="admin-code-label" hidden>Code secret du salon<input name="adminCode" type="password" autocomplete="off" maxlength="256"></label>
     <div id="verification" hidden><button id="send-code" type="button" class="button secondary">Recevoir le code par SMS</button><label>Code reçu par SMS<input name="code" inputmode="numeric" autocomplete="one-time-code" minlength="4" maxlength="8"></label></div>
     <label>Mot de passe <small>10 caractères minimum</small><input name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
-    <button class="button" type="submit">Se connecter</button>
+    <div class="actions"><button class="button secondary" id="toggle-password" type="button" aria-pressed="false">Afficher le mot de passe</button><button class="button" type="submit">Se connecter</button></div>
+    <p id="auth-feedback" class="auth-feedback" role="status" tabindex="-1" hidden></p>
   </form>
 </div>
 <div id="profile" hidden><div class="actions"><a class="button" href="/?prestation=">Réserver</a><button class="button secondary" type="button" id="logout">Se déconnecter</button></div><section id="admin-section" class="request" hidden><h2>Administration</h2><p>Gérez les tarifs, les promotions, les médias et les demandes du salon.</p><a class="button secondary" href="/admin#demandes">Demandes du salon <span class="notice-count" data-pending aria-live="polite" hidden></span></a> <a class="button secondary" href="/admin">Gérer le site</a></section></div>

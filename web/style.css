@@ -221,3 +221,9 @@ fieldset label{display:block}
 
 .notice-count{display:inline-grid;place-items:center;min-width:1.7em;border-radius:999px;background:var(--berry);color:white;padding:1px 7px;font:700 .83rem/1.6 system-ui,sans-serif}
 .contact-whatsapp{margin-bottom:16px}
+
+.account-auth{max-width:570px;padding:clamp(14px,4vw,26px);border:1px solid var(--line);border-radius:14px;background:#fff}
+.account-auth h2{margin-top:0}
+.auth-feedback{padding:10px 12px;border-radius:8px;background:var(--rose);color:var(--dark)}
+.auth-feedback[data-kind=error]{background:#fde7e8;color:#831e32}
+.auth-feedback[data-kind=success]{background:#e8f3eb;color:#234f39}
