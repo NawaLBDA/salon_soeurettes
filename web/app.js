@@ -1,4 +1,4 @@
-import {catalogue,api,element,deviceProfile,isLocalMobile,showAccountName} from "./shared.js";
+import {catalogue,api,element,deviceProfile,isLocalMobile,showAccountName,watchPending} from "./shared.js";
 
 const {config,bookingMode} = await api("site").catch(()=>({config:{media:{},campaign:{}}}));
 const groups = config.catalogue ?? catalogue;
@@ -81,6 +81,12 @@ const me=phoneMode ? Promise.resolve({user:null}) : api("me").catch(()=>({user:n
 me.then(({user})=>{
   const profile=phoneMode ? deviceProfile() : user;
   showAccountName(profile);
+  if(user?.admin) {
+    const link=document.querySelector(".account-link");
+    const dot=element("span",undefined,{class:"nav-notice",role:"status",hidden:"","aria-live":"polite"});
+    link.after(dot);
+    watchPending(dot,true);
+  }
   const url=new URL(location.href);
   const message=url.searchParams.get("compte");
   if(!message) return;

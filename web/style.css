@@ -227,3 +227,12 @@ fieldset label{display:block}
 .auth-feedback{padding:10px 12px;border-radius:8px;background:var(--rose);color:var(--dark)}
 .auth-feedback[data-kind=error]{background:#fde7e8;color:#831e32}
 .auth-feedback[data-kind=success]{background:#e8f3eb;color:#234f39}
+
+.nav-notice{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;margin-inline-start:-4px;background:#a93450;color:white;border-radius:99px;font:700 11px/1 system-ui,sans-serif}
+.admin-nav{position:sticky;top:55px;z-index:1;background:var(--paper);padding-block:10px;border-bottom:1px solid var(--line)}
+#media-list{display:grid;gap:12px;margin-block:14px}
+.media-row{display:grid;grid-template-columns:minmax(80px,132px) minmax(0,1fr);padding:12px;border:1px solid var(--line);border-radius:10px;align-items:start}
+.media-row img,.media-row video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;background:var(--rose)}
+.media-tools label{margin-top:0}
+.media-tools a{font-weight:600}
+@media(max-width:600px){.admin-nav{position:static}.media-row{grid-template-columns:1fr}.media-row img,.media-row video{max-width:180px}}

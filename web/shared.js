@@ -38,14 +38,14 @@ export function showAccountName(profile) {
   link.title=profile.name;
 }
 
-export function watchPending(badge) {
+export function watchPending(badge,hideZero=false) {
   async function refresh() {
     if(document.hidden) return;
     try {
       const {pending}=await api("admin/notifications");
       badge.textContent=String(pending);
       badge.setAttribute("aria-label",pending+" demandes en attente");
-      badge.hidden=false;
+      badge.hidden=hideZero && pending===0;
     } catch {badge.hidden=true;}
   }
   refresh();

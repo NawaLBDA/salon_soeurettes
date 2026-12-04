@@ -178,11 +178,15 @@ function cleanSettings(config) {
     })];
   });
   const media = {};
+  const examples = JSON.parse(new TextDecoder().decode(bytes(assets["/gallery.json"])));
+  const stock = new Map(Object.values(examples).flat().map(item=>[item.url,item]));
   const galleries = new Set([...ids, "bridal-experience", ...[...names].map(name=>"service:"+name)]);
   for (const key of [...galleries,...[...ids].map(id=>"card:"+id),"hero","bride","sisters","logo"]) {
     const files = config.media?.[key] ?? [];
     if (!Array.isArray(files) || files.length > 16) fail("Galerie invalide.");
     media[key] = files.map(item=>{
+      const example=galleries.has(key) && stock.get(item.url);
+      if (example) return {...example,label:asText(item.label,160,1)};
       if (!/^\/media\/[0-9a-f]{32}\.(jpg|png|webp|mp4|webm)$/.test(item.url)) fail("Média invalide.");
       const video = /\.(mp4|webm)$/.test(item.url);
       if (video && !galleries.has(key)) fail("Choisissez une image pour cet emplacement.");
@@ -191,7 +195,9 @@ function cleanSettings(config) {
   }
   const {theme,title,percent,category} = config.campaign ?? {};
   if (!["classic","new-year","summer"].includes(theme) || !Number.isInteger(percent) || percent<0 || percent>100 || (category!=="" && !ids.has(category))) fail("Promotion invalide.");
-  return {catalogue,media,campaign:{theme,title:asText(title,100),percent,category}};
+  const galleryOverrides=Array.isArray(config.galleryOverrides)
+    ? [...new Set(config.galleryOverrides.filter(key=>galleries.has(key)))] : [];
+  return {catalogue,media,galleryOverrides,campaign:{theme,title:asText(title,100),percent,category}};
 }
 function validSlot(day,time) {
   if (!/^\d{4}-\d\d-\d\d$/.test(day) || !/^(1\d|20):(00|30)$/.test(time)) return false;
@@ -263,11 +269,17 @@ async function api(request,env,path) {
     const body = await readBody();
     if (!Number.isInteger(body.revision) || body.revision<0) fail("Version invalide.");
     const config = cleanSettings(body.config);
+    const previous = env.BUCKET?.delete ? (await settings(env)).config.media : {};
     const data = JSON.stringify(config);
     const result = body.revision===0
       ? await db(env,"INSERT OR IGNORE INTO settings VALUES (1,?,1)",data).run()
       : await db(env,"UPDATE settings SET data=?,revision=revision+1 WHERE id=1 AND revision=?",data,body.revision).run();
     if (!result.meta.changes) fail("Le site a été modifié ailleurs. Actualisez avant de réessayer.",409);
+    if (env.BUCKET?.delete) {
+      const retained=new Set(Object.values(config.media).flat().map(item=>item.url));
+      const removed=[...new Set(Object.values(previous).flat().map(item=>item.url))];
+      await Promise.allSettled(removed.filter(url=>url.startsWith("/media/") && !retained.has(url)).map(url=>env.BUCKET.delete(url.slice(7))));
+    }
     return json({revision:body.revision+1,config});
   }
   if (post && path==="/api/admin/upload") {
@@ -278,7 +290,11 @@ async function api(request,env,path) {
     const extension = file instanceof File && mediaTypes[file.type];
     if (!extension || !file.size || file.size>24*1024*1024) fail("Choisissez une photo JPG, PNG ou WebP, ou une vidéo MP4/WebM de 24 Mo maximum.");
     const key = random(16)+extension;
-    await env.BUCKET.put(key,file.stream(),{httpMetadata:{contentType:file.type}});
+    try {await env.BUCKET.put(key,file.stream(),{httpMetadata:{contentType:file.type}});}
+    catch(error){
+      if(error.code==="SALON_MEDIA_QUOTA") fail("Le stockage des médias a atteint sa limite de 100 Mo.",413);
+      throw error;
+    }
     return json({url:"/media/"+key, kind:file.type.startsWith("video/")?"video":"image"},201);
   }
   if (path==="/api/admin/bookings") {

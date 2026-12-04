@@ -4,6 +4,8 @@ const management=document.querySelector("#management");
 const form=document.querySelector("#settings");
 const mediaKey=document.querySelector("#media-key");
 let draft;
+let examples={};
+let replacing=null;
 let revision;
 const say=message=>{feedback.textContent=message;};
 function button(label,action) {
@@ -32,15 +34,55 @@ function setChoices() {
   if(categories.some(([id])=>id===currentCampaign)) form.elements.category.value=currentCampaign;
   drawMedia();
 }
+function mediaItems(key) {
+  const defaults=draft.galleryOverrides.includes(key) ? [] : examples[key] ?? [];
+  return [...defaults,...(draft.media[key] ?? [])].map(item=>({...item}));
+}
+function saveMediaItems(key,items) {
+  if(!draft.galleryOverrides.includes(key)) draft.galleryOverrides.push(key);
+  draft.media[key]=items;
+}
+function resetReplacement(){
+  replacing=null;
+  document.querySelector("#media-add").textContent="Ajouter le média";
+  document.querySelector("#cancel-replace").hidden=true;
+}
 function drawMedia() {
+  const key=mediaKey.value;
   const container=document.querySelector("#media-list");
-  const files=draft.media[mediaKey.value]??[];
+  const files=mediaItems(key);
   container.replaceChildren(...files.map((item,index)=>{
-    const row=element("div",undefined,{class:"media-row"});
-    row.append(element("a",item.label,{href:item.url,target:"_blank",rel:"noopener"}),button("Retirer",()=>{files.splice(index,1);drawMedia();}));
+    const row=element("article",undefined,{class:"media-row"});
+    const preview=item.kind==="video" && !item.poster
+      ? element("video",undefined,{src:item.url,preload:"metadata",muted:"",playsinline:""})
+      : element("img",undefined,{src:item.poster ?? item.url,alt:"",loading:"lazy"});
+    const controls=element("div",undefined,{class:"media-tools"});
+    const caption=field("Légende",item.label,value=>{
+      if(!value) return;
+      const items=mediaItems(key);
+      items[index].label=value;
+      saveMediaItems(key,items);
+    },{required:"",maxlength:"160"});
+    const actions=element("div",undefined,{class:"actions"});
+    actions.append(element("a","Voir le fichier",{href:item.url,target:"_blank",rel:"noopener"}),button("Remplacer",()=>{
+      replacing={key,index};
+      document.querySelector("#media-label").value=mediaItems(key)[index].label;
+      document.querySelector("#media-add").textContent="Remplacer le média";
+      document.querySelector("#cancel-replace").hidden=false;
+      document.querySelector("#media-file").focus();
+    }),button("Retirer",()=>{
+      const items=mediaItems(key);
+      items.splice(index,1);
+      saveMediaItems(key,items);
+      resetReplacement();
+      drawMedia();
+      say("Média retiré du brouillon. Enregistrez pour publier la modification.");
+    }));
+    controls.append(caption,actions);
+    row.append(preview,controls);
     return row;
   }));
-  if(!files.length) container.append(element("p","Aucun média ajouté à cet emplacement."));
+  if(!files.length) container.append(element("p","Aucun média à cet emplacement."));
 }
 function drawCatalogue() {
   const container=document.querySelector("#edit-catalogue");
@@ -57,8 +99,8 @@ function drawCatalogue() {
       const row=element("div",undefined,{class:"edit-row"});
       row.append(field("Prestation",item[0],value=>{
         const old="service:"+item[0];
-        if(value && value!==item[0] && draft.media[old] && !draft.media["service:"+value]){
-          draft.media["service:"+value]=draft.media[old];
+        if(value && value!==item[0] && mediaItems(old).length && !draft.media["service:"+value]){
+          saveMediaItems("service:"+value,mediaItems(old));
           delete draft.media[old];
         }
         item[0]=value;
@@ -86,7 +128,8 @@ function drawCatalogue() {
   }));
   setChoices();
 }
-mediaKey.onchange=drawMedia;
+mediaKey.onchange=()=>{resetReplacement();drawMedia();};
+document.querySelector("#cancel-replace").onclick=resetReplacement;
 document.querySelector("#new-category").onclick=()=>{
   draft.catalogue.push(["Nouvelle catégorie",crypto.randomUUID(),[]]);
   drawCatalogue();
@@ -100,7 +143,8 @@ document.querySelector("#media-add").onclick=async event=>{
   if(!file || !label.value.trim()) {say("Choisissez un fichier et saisissez sa légende.");return;}
   if(singleImage && file.type.startsWith("video/")) {say("Choisissez une photo pour cet emplacement.");return;}
   if(file.size>24*1024*1024) {say("Taille maximale de 24 Mo.");return;}
-  if((draft.media[key]?.length??0)>=16 && !singleImage) {say("Cette galerie contient déjà 16 médias.");return;}
+  if(mediaItems(key).length>=16 && !singleImage && !replacing) {say("Cette galerie contient déjà 16 médias.");return;}
+  const replacement=replacing?.key===key ? replacing.index : null;
   const data=new FormData();
   data.append("file",file);
   event.currentTarget.disabled=true;
@@ -108,8 +152,14 @@ document.querySelector("#media-add").onclick=async event=>{
   try {
     const media=await api("admin/upload",data);
     const item={...media,label:label.value.trim()};
-    if(singleImage) draft.media[key]=[item];
-    else (draft.media[key]??=[]).push(item);
+    const items=mediaItems(key);
+    if(singleImage) saveMediaItems(key,[item]);
+    else {
+      if(replacement===null) items.push(item);
+      else items[replacement]=item;
+      saveMediaItems(key,items);
+    }
+    resetReplacement();
     label.value="";
     fileInput.value="";
     drawMedia();
@@ -166,6 +216,8 @@ try {
   }else{
     const response=await api("site");
     draft=response.config;
+    draft.galleryOverrides??=[];
+    examples=await fetch("/gallery.json").then(result=>result.ok ? result.json() : {}).catch(()=>({}));
     revision=response.revision;
     draft.catalogue??=structuredClone(catalogue);
     drawCatalogue();

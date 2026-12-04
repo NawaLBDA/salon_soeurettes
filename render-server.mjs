@@ -79,7 +79,7 @@ const env = {
     },
     batch(statements){return transaction(()=>statements.map(statement=>statement.run()));}
   } : undefined),
-  BUCKET:!useDisk ? undefined : {
+  BUCKET:postgres?.media ?? (useDisk ? {
     async put(key,stream){
       const target=join(uploads,key);
       const temp=target+".tmp";
@@ -94,7 +94,7 @@ const env = {
       const stream=createReadStream(target,range ? {start:range.offset,end:range.offset+range.length-1} : {});
       return {size:info.size,range,body:Readable.toWeb(stream),writeHttpMetadata(headers){headers.set("Content-Type",types[key.split(".").pop()]);}};
     }
-  }
+  } : undefined)
 };
 createServer(async (incoming,outgoing)=>{
   try {

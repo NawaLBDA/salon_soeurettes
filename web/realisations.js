@@ -83,7 +83,8 @@ try{
   const groups = (config.catalogue ?? catalogue).concat([["Pack mariée","bridal-experience",[]]]);
   const entries = [];
   const add = (key,categoryId,serviceLabel)=> {
-    for(const item of [...(examples[key] ?? []), ...(config.media[key] ?? [])]) entries.push({...item,key,categoryId,serviceLabel});
+    const defaults=config.galleryOverrides?.includes(key) ? [] : examples[key] ?? [];
+    for(const item of [...defaults, ...(config.media[key] ?? [])]) entries.push({...item,key,categoryId,serviceLabel});
   };
   for(const [title,id,services] of groups){
     add(id,id,title);

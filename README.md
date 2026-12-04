@@ -12,7 +12,7 @@ Créez une base dans Neon, copiez la chaîne de connexion PostgreSQL proposée d
 
 Pour créer un administrateur sans SMS, ajoutez ADMIN_PHONES et ADMIN_SETUP_CODE dans Render. Générez un code aléatoire de 24 caractères minimum et gardez-le privé. Ouvrez /compte?gestion=1, créez un compte avec e-mail, mot de passe, numéro autorisé et un nom contenant admina, puis retirez ADMIN_SETUP_CODE une fois les comptes du salon créés. La connexion suivante se fait par e-mail et mot de passe.
 
-PostgreSQL conserve les comptes, réservations et réglages. Les photos et vidéos du dépôt restent disponibles. Les nouveaux téléversements du tableau de bord nécessitent un stockage de fichiers séparé. Les anciennes données SQLite ne sont pas importées automatiquement.
+PostgreSQL conserve les comptes, réservations et réglages. Les photos et vidéos du dépôt restent disponibles. Les nouveaux médias du tableau de bord sont conservés dans PostgreSQL, avec une limite de 24 Mo par fichier et de 100 Mo au total. Les anciennes données SQLite ne sont pas importées automatiquement.
 
 [Connexion Neon](https://neon.com/docs/connect/connect-from-any-app) · [Variables Render](https://render.com/docs/configure-environment-variables)
 
