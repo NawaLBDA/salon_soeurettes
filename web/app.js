@@ -7,7 +7,7 @@ document.body.dataset.theme = campaign.theme ?? "classic";
 if (campaign.title || campaign.percent) {
   const bar = document.querySelector("#campaign");
   const category = groups.find(([,id])=>id===campaign.category)?.[0];
-  bar.textContent = [campaign.title,campaign.percent ? "−"+campaign.percent+" % · "+(category ?? "Sur les tarifs chiffrés") : ""].filter(Boolean).join(" · ");
+  bar.textContent = [campaign.title,campaign.percent ? "−"+campaign.percent+" % · "+(campaign.service || category || "Sur les tarifs chiffrés") : ""].filter(Boolean).join(" · ");
   bar.hidden = false;
 }
 for (const [key,selector] of [["hero",".hero-storefront img"],["bride",".bridal-image"],["sisters",".about img"],["logo","[data-logo]"]]) {
@@ -26,11 +26,11 @@ const options = document.querySelector("#options");
 const result = document.querySelector("#result");
 
 const quotes = new Map();
-function quotePrice(value,id) {
+function quotePrice(value,id,name) {
   const starting=typeof value==="string" && /^Dès (\d+) DH$/.exec(value);
   const base=typeof value==="number" ? value : starting ? Number(starting[1]) : null;
   if(base===null) return {amount:null,label:value};
-  const percent=(!campaign.category || campaign.category===id) ? (campaign.percent ?? 0) : 0;
+  const percent=(!campaign.category || campaign.category===id) && (!campaign.service || campaign.service===name) ? (campaign.percent ?? 0) : 0;
   const amount=Math.round(base*(100-percent)/100);
   const prefix=starting ? "Dès " : "";
   return {amount,starting:Boolean(starting),label:prefix+amount+" DH",old:amount!==base ? prefix+base+" DH" : null};
@@ -41,8 +41,10 @@ for (const [title,id,items] of groups) {
   const details = element("details");
   const list = element("ul");
   const group = element("optgroup",undefined,{label:title});
+  let discounted=false;
   for (const [name,value,note] of items) {
-    const quote=quotePrice(value,id);
+    const quote=quotePrice(value,id,name);
+    discounted ||= Boolean(quote.old);
     quotes.set(name,quote);
     const {label:price,old}=quote;
     const button = element("button",undefined,{type:"button","data-book":name});
@@ -66,7 +68,15 @@ for (const [title,id,items] of groups) {
   const cover = config.media["card:"+id]?.[0];
   const knownCover = ["hair","nails","wax","facial","makeup","eyes"].includes(id);
   if (cover || knownCover) {
-    card.append(element("img",undefined,{class:"service-photo",src:cover?.url ?? "/assets/"+id+".jpg",alt:"",loading:"lazy",width:"512",height:"512"}));
+    const visual=element("div",undefined,{class:"service-visual"});
+    visual.append(element("img",undefined,{class:"service-photo",src:cover?.url ?? "/assets/"+id+".jpg",alt:"",loading:"lazy",width:"512",height:"512"}));
+    if(discounted){
+      const badge=element("div",undefined,{class:"discount-badge"});
+      badge.append(element("strong","−"+campaign.percent+" %"));
+      if(campaign.service) badge.append(element("span",campaign.service));
+      visual.append(badge);
+    }
+    card.append(visual);
   }
   card.append(copy);
   document.querySelector("#catalogue").append(card);

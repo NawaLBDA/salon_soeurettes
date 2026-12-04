@@ -193,11 +193,12 @@ function cleanSettings(config) {
       return {url:item.url, kind:video ? "video" : "image", label:asText(item.label,160,1)};
     });
   }
-  const {theme,title,percent,category} = config.campaign ?? {};
+  const {theme,title,percent,category,service=""} = config.campaign ?? {};
   if (!["classic","new-year","summer"].includes(theme) || !Number.isInteger(percent) || percent<0 || percent>100 || (category!=="" && !ids.has(category))) fail("Promotion invalide.");
+  if (service && !catalogue.some(([,id,items])=>(!category || category===id) && items.some(([name,price])=>name===service && price!=="Sur devis"))) fail("Choisissez une prestation avec un tarif pour la promotion.");
   const galleryOverrides=Array.isArray(config.galleryOverrides)
     ? [...new Set(config.galleryOverrides.filter(key=>galleries.has(key)))] : [];
-  return {catalogue,media,galleryOverrides,campaign:{theme,title:asText(title,100),percent,category}};
+  return {catalogue,media,galleryOverrides,campaign:{theme,title:asText(title,100),percent,category,service}};
 }
 function validSlot(day,time) {
   if (!/^\d{4}-\d\d-\d\d$/.test(day) || !/^(1\d|20):(00|30)$/.test(time)) return false;

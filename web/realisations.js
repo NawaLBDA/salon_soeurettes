@@ -77,7 +77,10 @@ try{
     fetch("/gallery.json").then(response=>response.ok ? response.json() : {}).catch(()=>({}))
   ]);
   if(bookingMode==="phone") showAccountName(deviceProfile());
-  else api("me").then(({user})=>showAccountName(user)).catch(()=>{});
+  else api("me").then(({user})=>{
+    showAccountName(user);
+    if(user?.admin) document.querySelector(".portfolio-intro").append(element("a","Gérer les réalisations",{href:"/admin#medias",class:"button secondary"}));
+  }).catch(()=>{});
   const logo = config.media.logo?.[0];
   if (logo) document.querySelector(".brand img").src = logo.url;
   const groups = (config.catalogue ?? catalogue).concat([["Pack mariée","bridal-experience",[]]]);

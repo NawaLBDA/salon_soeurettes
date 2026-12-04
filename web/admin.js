@@ -22,16 +22,34 @@ function field(label,value,action,attributes={}) {
   return wrapper;
 }
 const special=[["hero","Accueil"],["bride","Image du pack mariée"],["sisters","Photo des sœurs"],["logo","Logo"],["bridal-experience","Expériences · Pack mariée"]];
+function syncPromoServices(preferred=form.elements.service.value) {
+  const category=form.elements.category.value;
+  const choices=draft.catalogue.flatMap(([,id,items])=>!category || category===id ? items.filter(([name,price])=>name && price!=="Sur devis") : []);
+  const select=form.elements.service;
+  select.replaceChildren(new Option("Toutes les prestations",""),...choices.map(([name])=>new Option(name,name)));
+  if(choices.some(([name])=>name===preferred)) select.value=preferred;
+}
+form.elements.category.onchange=()=>syncPromoServices();
 function setChoices() {
   const previous=mediaKey.value;
   const currentCampaign=form.elements.category.value;
   const categories=draft.catalogue.map(([title,id])=>[id,title]);
-  const covers = categories.map(([id,title])=>["card:"+id,"Photo de la carte · "+title]);
+  const covers=categories.map(([id,title])=>["card:"+id,"Photo de la carte · "+title]);
   const individual=draft.catalogue.flatMap(([title,,items])=>items.filter(([name])=>name).map(([name])=>["service:"+name,title+" · "+name]));
-  mediaKey.replaceChildren(...[...special,...covers,...categories,...individual].map(([id,title])=>new Option(title,id)));
-  if([...mediaKey.options].some(option=>option.value===previous)) mediaKey.value=previous;
+  const [fixed,gallery]=[special.slice(0,-1),[special.at(-1),...categories,...individual]];
+  const group=(label,entries)=> {
+    const optionGroup=element("optgroup",undefined,{label});
+    for(const [id,title] of entries){
+      const count=mediaItems(id).length;
+      optionGroup.append(new Option(count ? title+" ("+count+")" : title,id));
+    }
+    return optionGroup;
+  };
+  mediaKey.replaceChildren(group("Galerie des réalisations",gallery),group("Images du site", [...fixed,...covers]));
+  mediaKey.value=[...mediaKey.options].some(option=>option.value===previous) ? previous : gallery.find(([id])=>mediaItems(id).length)?.[0] ?? gallery[0][0];
   form.elements.category.replaceChildren(new Option("Toutes les catégories",""),...categories.map(([id,title])=>new Option(title,id)));
   if(categories.some(([id])=>id===currentCampaign)) form.elements.category.value=currentCampaign;
+  syncPromoServices();
   drawMedia();
 }
 function mediaItems(key) {
@@ -41,6 +59,11 @@ function mediaItems(key) {
 function saveMediaItems(key,items) {
   if(!draft.galleryOverrides.includes(key)) draft.galleryOverrides.push(key);
   draft.media[key]=items;
+  const option=[...mediaKey.options].find(item=>item.value===key);
+  if(option) {
+    const label=option.textContent.replace(/ \(\d+\)$/,"");
+    option.textContent=items.length ? label+" ("+items.length+")" : label;
+  }
 }
 function resetReplacement(){
   replacing=null;
@@ -88,7 +111,7 @@ function drawCatalogue() {
   const container=document.querySelector("#edit-catalogue");
   container.replaceChildren(...draft.catalogue.map((category,index)=>{
     const [title,id,items]=category;
-    const details=element("details",undefined,{class:"edit-group",open:""});
+    const details=element("details",undefined,{class:"edit-group"});
     const heading=element("summary",title||"Nouvelle catégorie");
     details.append(heading,field("Nom de la catégorie",title,value=>{
       category[0]=value;
@@ -172,8 +195,8 @@ document.querySelector("#save").onclick=async event=>{
   if(!form.reportValidity()) return;
   const control=event.currentTarget;
   control.disabled=true;
-  const {theme,title,percent,category}=Object.fromEntries(new FormData(form));
-  draft.campaign={theme,title,percent:Number(percent),category};
+  const {theme,title,percent,category,service}=Object.fromEntries(new FormData(form));
+  draft.campaign={theme,title,percent:Number(percent),category,service};
   try {
     ({revision}=await api("admin/settings",{config:draft,revision}));
     say("Modifications enregistrées.");
@@ -181,6 +204,26 @@ document.querySelector("#save").onclick=async event=>{
   finally{control.disabled=false;}
 };
 form.onsubmit=event=>event.preventDefault();
+const tabs=[...document.querySelectorAll(".admin-tabs a")];
+function showPanel(requested) {
+  const panel=tabs.some(tab=>tab.hash==="#"+requested) ? requested : "demandes";
+  for(const tab of tabs){
+    const current=tab.hash==="#"+panel;
+    if(current) tab.setAttribute("aria-current","page");
+    else tab.removeAttribute("aria-current");
+    document.querySelector(tab.hash).hidden=!current;
+  }
+  form.hidden=panel==="demandes";
+  document.querySelector(".admin-save").hidden=panel==="demandes";
+}
+window.addEventListener("hashchange",()=>showPanel(location.hash.slice(1)));
+form.addEventListener("invalid",event=>{
+  const section=event.target.closest("section");
+  if(section) showPanel(section.id);
+  for(let node=event.target.parentElement;node&&node!==form;node=node.parentElement) {
+    if(node instanceof HTMLDetailsElement) node.open=true;
+  }
+},true);
 async function bookings() {
   const rows=await api("admin/bookings");
   const target=document.querySelector("#admin-bookings");
@@ -221,7 +264,9 @@ try {
     revision=response.revision;
     draft.catalogue??=structuredClone(catalogue);
     drawCatalogue();
-    for(const [key,value] of Object.entries(draft.campaign))form.elements[key].value=value;
+    for(const key of ["theme","title","percent","category"]) form.elements[key].value=draft.campaign[key];
+    syncPromoServices(draft.campaign.service ?? "");
+    showPanel(location.hash.slice(1));
     management.hidden=false;
     say("Connectée en tant que "+user.name+".");
     const refreshBadge=watchPending(document.querySelector("[data-pending]"));

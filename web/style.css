@@ -236,3 +236,22 @@ fieldset label{display:block}
 .media-tools label{margin-top:0}
 .media-tools a{font-weight:600}
 @media(max-width:600px){.admin-nav{position:static}.media-row{grid-template-columns:1fr}.media-row img,.media-row video{max-width:180px}}
+
+.service-visual{position:relative}
+.discount-badge{position:absolute;top:12px;left:12px;display:grid;gap:2px;max-width:calc(100% - 24px);background:var(--berry);color:#fff;border-radius:9px;padding:6px 11px;line-height:1.25;box-shadow:0 2px 10px #331c2c33}
+.discount-badge strong{font-size:1.1rem}
+.discount-badge span{font-size:.82rem;overflow-wrap:anywhere}
+.admin-workspace{display:grid;grid-template-columns:185px minmax(0,1fr);gap:24px;align-items:start}
+.admin-tabs{position:sticky;top:76px;display:grid;gap:5px;padding:7px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.admin-tabs a{display:flex;align-items:center;min-height:44px;padding:8px 13px;border-radius:7px;font-weight:700}
+.admin-tabs a[aria-current=page]{color:var(--berry);background:var(--rose)}
+.admin-content{min-width:0}
+.admin-content>section,.admin form>section{margin:0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:clamp(15px,3vw,24px)}
+.admin-content h2{margin-top:0}
+.admin-save{display:flex;justify-content:flex-end;padding-top:12px}
+.admin .edit-group{padding:13px;margin-block:8px}
+@media(max-width:700px){
+  .admin-workspace{grid-template-columns:1fr;gap:12px}
+  .admin-tabs{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-save .button{width:100%}
+}
